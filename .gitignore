@@ -1,0 +1,19 @@
+# 의존성·빌드 결과물
+node_modules/
+dist/
+build/
+.cache/
+
+# 환경변수 (값이 든 파일은 올리지 않음)
+.env
+.env.*
+!.env.example
+
+# OS·에디터
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.log

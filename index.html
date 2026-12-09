@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>시온치과 — 편안한 진료, 오래 쓰는 치아</title>
+  <meta name="description" content="시온치과 홈페이지 리뉴얼 시안. 충분한 설명과 통증을 줄인 진료로 오래 쓰는 치아를 지킵니다. 일반진료·임플란트·교정·심미치료·소아치과.">
+  <meta name="theme-color" content="#F5F8F7">
+  <link rel="canonical" href="__SITE_URL__">
+
+  <!-- Open Graph: __SITE_URL__ 은 배포 시 GitHub Actions가 실제 주소로 바꿈 (docs/DEPLOYMENT.md) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="시온치과">
+  <meta property="og:title" content="시온치과 — 편안한 진료, 오래 쓰는 치아">
+  <meta property="og:description" content="충분한 설명과 통증을 줄인 진료로 오래 쓰는 치아를 지킵니다.">
+  <meta property="og:url" content="__SITE_URL__">
+  <meta property="og:image" content="__SITE_URL__images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="logo" href="#top" aria-label="시온치과 처음으로">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-tooth"/></svg>
+        <span class="logo-text">시온치과<small>SION DENTAL CLINIC</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">메뉴 열기</span><span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+        <ul>
+          <li><a href="#about">병원 소개</a></li>
+          <li><a href="#treatments">진료 과목</a></li>
+          <li><a href="#doctors">의료진</a></li>
+          <li><a href="#tour">둘러보기</a></li>
+          <li><a href="#location">오시는 길</a></li>
+        </ul>
+        <a class="btn btn--primary btn--sm" href="#contact">상담 예약</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 메인 비주얼 -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">SION DENTAL CLINIC</p>
+          <h1 id="hero-title">설명이 충분한 진료,<br>오래 쓰는 치아</h1>
+          <p class="hero-lead">필요한 치료만, 이해될 때까지 설명하고 시작합니다. <br class="br-pc">통증과 긴장을 줄인 진료로 처음 오시는 분도 편안하게.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#contact">진료 상담 예약</a>
+            <a class="btn btn--ghost" href="#treatments">진료 과목 보기</a>
+          </div>
+        </div>
+        <div class="hero-media reveal">
+          <div class="ph ph--hero" data-file="hero.webp (1200×1400)" role="img" aria-label="밝은 자연광이 드는 시온치과 진료실"></div>
+          <dl class="hero-badge">
+            <dt>오늘 진료</dt>
+            <dd id="today-hours">09:30 – 18:30</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 빠른 안내 -->
+    <section class="quick" aria-label="빠른 안내">
+      <div class="container quick-grid">
+        <a class="quick-item" href="tel:02-000-0000">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-phone"/></svg>
+          <span><strong>전화 상담</strong>02-000-0000</span>
+        </a>
+        <a class="quick-item" href="#hours">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-clock"/></svg>
+          <span><strong>진료 시간</strong>평일 야간 진료 (목)</span>
+        </a>
+        <a class="quick-item" href="#location">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pin"/></svg>
+          <span><strong>오시는 길</strong>OO역 2번 출구 3분</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 병원 소개 -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">ABOUT</p>
+          <h2 id="about-title">시온치과가 지키는 세 가지 약속</h2>
+        </header>
+        <ol class="promise-grid">
+          <li class="promise reveal">
+            <span class="promise-num">01</span>
+            <h3>충분한 설명</h3>
+            <p>구강 사진과 영상으로 지금 상태를 함께 보고, 치료 방법·기간·비용을 이해하실 때까지 설명합니다.</p>
+          </li>
+          <li class="promise reveal">
+            <span class="promise-num">02</span>
+            <h3>꼭 필요한 치료만</h3>
+            <p>자연 치아를 최대한 살리는 방향을 먼저 고민합니다. 지금 하지 않아도 되는 치료는 권하지 않습니다.</p>
+          </li>
+          <li class="promise reveal">
+            <span class="promise-num">03</span>
+            <h3>통증과 긴장을 줄인 진료</h3>
+            <p>표면 마취 후 무통 마취기를 사용하고, 진료 중 언제든 손을 들어 쉬어 갈 수 있습니다.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 진료 과목 -->
+    <section class="section treatments" id="treatments" aria-labelledby="treat-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">TREATMENTS</p>
+          <h2 id="treat-title">진료 과목</h2>
+          <p class="section-desc">정기 검진부터 임플란트·교정까지, 한 곳에서 이어서 관리합니다.</p>
+        </header>
+        <ul class="treat-grid">
+          <li class="treat-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-t-general"/></svg>
+            <h3>일반 진료</h3>
+            <p>충치·신경치료·스케일링·잇몸 치료</p>
+          </li>
+          <li class="treat-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-t-implant"/></svg>
+            <h3>임플란트</h3>
+            <p>3D CT 진단 기반 정밀 식립</p>
+          </li>
+          <li class="treat-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-t-ortho"/></svg>
+            <h3>치아 교정</h3>
+            <p>투명 교정·부분 교정·성인 교정</p>
+          </li>
+          <li class="treat-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-t-esthetic"/></svg>
+            <h3>심미 치료</h3>
+            <p>라미네이트·미백·앞니 레진</p>
+          </li>
+          <li class="treat-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-t-kids"/></svg>
+            <h3>소아 치과</h3>
+            <p>불소 도포·실란트·성장기 검진</p>
+          </li>
+          <li class="treat-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-t-care"/></svg>
+            <h3>예방 관리</h3>
+            <p>정기 검진 알림·맞춤 칫솔질 교육</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 의료진 -->
+    <section class="section doctors" id="doctors" aria-labelledby="doc-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">DOCTORS</p>
+          <h2 id="doc-title">의료진 소개</h2>
+        </header>
+        <div class="doc-grid">
+          <article class="doc-card reveal">
+            <div class="ph ph--doc" data-file="doctor-1.webp (800×1000)" role="img" aria-label="대표원장 사진"></div>
+            <div class="doc-body">
+              <p class="doc-role">대표원장 · 보철과</p>
+              <h3>김OO 원장</h3>
+              <ul>
+                <li>OO대학교 치과대학 졸업</li>
+                <li>OO대학교 치과병원 보철과 수련</li>
+                <li>대한치과보철학회 정회원</li>
+              </ul>
+            </div>
+          </article>
+          <article class="doc-card reveal">
+            <div class="ph ph--doc" data-file="doctor-2.webp (800×1000)" role="img" aria-label="원장 사진"></div>
+            <div class="doc-body">
+              <p class="doc-role">원장 · 교정과</p>
+              <h3>이OO 원장</h3>
+              <ul>
+                <li>OO대학교 치과대학 졸업</li>
+                <li>OO대학교 치과병원 교정과 수련</li>
+                <li>대한치과교정학회 정회원</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 병원 둘러보기 -->
+    <section class="section tour" id="tour" aria-labelledby="tour-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">CLINIC TOUR</p>
+          <h2 id="tour-title">병원 둘러보기</h2>
+        </header>
+        <div class="tour-grid">
+          <figure class="reveal tour-item tour-item--wide">
+            <div class="ph ph--tour" data-file="tour-lobby.webp (1600×1000)" role="img" aria-label="대기실"></div>
+            <figcaption>대기실</figcaption>
+          </figure>
+          <figure class="reveal tour-item">
+            <div class="ph ph--tour" data-file="tour-room.webp (1000×1000)" role="img" aria-label="독립 진료실"></div>
+            <figcaption>독립 진료실</figcaption>
+          </figure>
+          <figure class="reveal tour-item">
+            <div class="ph ph--tour" data-file="tour-ct.webp (1000×1000)" role="img" aria-label="3D CT 촬영실"></div>
+            <figcaption>3D CT 촬영실</figcaption>
+          </figure>
+          <figure class="reveal tour-item tour-item--wide">
+            <div class="ph ph--tour" data-file="tour-consult.webp (1600×1000)" role="img" aria-label="상담실"></div>
+            <figcaption>상담실</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 진료 시간 · 오시는 길 -->
+    <section class="section location" id="location" aria-labelledby="loc-title">
+      <div class="container loc-grid">
+        <div class="reveal">
+          <header class="section-head section-head--left">
+            <p class="eyebrow">LOCATION</p>
+            <h2 id="loc-title">진료 시간 · 오시는 길</h2>
+          </header>
+          <table class="hours" id="hours">
+            <caption class="sr-only">요일별 진료 시간</caption>
+            <tbody>
+              <tr data-days="1,2,3,5"><th scope="row">월 · 화 · 수 · 금</th><td>09:30 – 18:30</td></tr>
+              <tr data-days="4"><th scope="row">목 <em>야간</em></th><td>09:30 – 21:00</td></tr>
+              <tr data-days="6"><th scope="row">토</th><td>09:30 – 14:00 <small>점심시간 없음</small></td></tr>
+              <tr><th scope="row">점심시간</th><td>13:00 – 14:00</td></tr>
+              <tr data-days="0"><th scope="row">일 · 공휴일</th><td>휴진</td></tr>
+            </tbody>
+          </table>
+          <address class="addr">
+            <p><strong>주소</strong>서울특별시 OO구 OO로 00, 0층</p>
+            <p><strong>전화</strong><a href="tel:02-000-0000">02-000-0000</a></p>
+            <p><strong>주차</strong>건물 지하 주차장 2시간 무료</p>
+          </address>
+        </div>
+        <div class="ph ph--map reveal" data-file="지도 (카카오맵·네이버지도 퍼가기 코드)" role="img" aria-label="시온치과 위치 지도"></div>
+      </div>
+    </section>
+
+    <!-- 상담 예약 문의 -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-inner">
+        <header class="section-head reveal">
+          <p class="eyebrow">CONTACT</p>
+          <h2 id="contact-title">상담 예약 문의</h2>
+          <p class="section-desc">남겨 주시면 진료 시간 안에 전화로 연락드립니다.</p>
+        </header>
+
+        <form class="contact-form reveal" id="contact-form" novalidate>
+          <!-- 스팸 방지 허니팟: 사람에게는 보이지 않음 -->
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">웹사이트</label>
+            <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="f-name">이름 <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="f-name" name="name" required autocomplete="name" maxlength="30">
+            <p class="field-error" id="e-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">연락처 <span class="req" aria-hidden="true">*</span></label>
+            <input type="tel" id="f-phone" name="phone" required autocomplete="tel" inputmode="tel" placeholder="010-0000-0000" maxlength="13">
+            <p class="field-error" id="e-phone"></p>
+          </div>
+          <div class="field">
+            <label for="f-type">상담 항목</label>
+            <select id="f-type" name="type">
+              <option>일반 진료</option>
+              <option>임플란트</option>
+              <option>치아 교정</option>
+              <option>심미 치료</option>
+              <option>소아 치과</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-time">통화 편한 시간</label>
+            <select id="f-time" name="time">
+              <option>언제든 가능</option>
+              <option>오전 (09:30 – 13:00)</option>
+              <option>오후 (14:00 – 18:30)</option>
+            </select>
+          </div>
+          <div class="field field--full">
+            <label for="f-msg">문의 내용</label>
+            <textarea id="f-msg" name="message" rows="5" maxlength="1000" placeholder="불편한 부위나 궁금한 점을 적어 주세요."></textarea>
+          </div>
+
+          <div class="field field--full agree">
+            <label class="check">
+              <input type="checkbox" id="f-agree" name="agree" required>
+              <span>[필수] 개인정보 수집·이용에 동의합니다.</span>
+            </label>
+            <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a>
+            <p class="agree-desc">수집 항목: 이름, 연락처, 문의 내용 · 목적: 상담 예약 안내 · 보관: 상담 완료 후 1년</p>
+            <p class="field-error" id="e-agree"></p>
+          </div>
+
+          <div class="field--full form-actions">
+            <button class="btn btn--primary btn--block" type="submit">상담 예약 신청</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-logo">시온치과</p>
+        <p>대표원장 김OO · 사업자등록번호 000-00-00000</p>
+        <p>서울특별시 OO구 OO로 00, 0층 · 02-000-0000</p>
+      </div>
+      <div class="footer-meta">
+        <a href="privacy.html">개인정보처리방침</a>
+        <p class="copyright">© 시온치과. All rights reserved.</p>
+        <p class="demo-note">이 사이트는 포트폴리오용 리뉴얼 시안입니다.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 데모 폼 알림 -->
+  <dialog class="modal" id="demo-modal" aria-labelledby="modal-title">
+    <h2 id="modal-title">포트폴리오용 데모 폼입니다</h2>
+    <p>입력하신 내용은 어디에도 전송·저장되지 않습니다.</p>
+    <form method="dialog"><button class="btn btn--primary btn--block">확인</button></form>
+  </dialog>
+
+  <!-- 아이콘 (직접 그린 SVG) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-tooth" viewBox="0 0 32 32"><path fill="currentColor" d="M10.2 3C6.4 3 4 6 4 10.2c0 3 1 5.4 2 8.3.9 2.6 1.3 5.6 2 8.1.5 1.6 1.4 2.4 2.5 2.4 1.4 0 2-1.2 2.4-3.4.4-2.3.9-4.6 3.1-4.6s2.7 2.3 3.1 4.6c.4 2.2 1 3.4 2.4 3.4 1.1 0 2-.8 2.5-2.4.7-2.5 1.1-5.5 2-8.1 1-2.9 2-5.3 2-8.3C28 6 25.6 3 21.8 3c-2.4 0-3.7 1.1-5.8 1.1S12.6 3 10.2 3Z"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.5 16.5 0 0 1 3.4 5.2 1.6 1.6 0 0 1 5 3.5Z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+    <symbol id="icon-t-general" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 8c-5 0-8 4-8 9.5 0 4 1.4 7 2.6 10.6 1.2 3.4 1.8 7.3 2.6 10.6.6 2 1.8 3.3 3.2 3.3 1.8 0 2.6-1.6 3.1-4.4.5-3 1.2-6 4.5-6s4 3 4.5 6c.5 2.8 1.3 4.4 3.1 4.4 1.4 0 2.6-1.3 3.2-3.3.8-3.3 1.4-7.2 2.6-10.6C38.6 24.5 40 21.5 40 17.5 40 12 37 8 32 8c-3.2 0-5 1.5-8 1.5S19.2 8 16 8Z"/><path d="M20 17h8"/></g></symbol>
+    <symbol id="icon-t-implant" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20c2 0 3 1.5 3 3.5 0 4-3.5 7.5-6 7.5H17c-2.5 0-6-3.5-6-7.5C11 7.5 12 6 14 6Z"/><path d="M17 21h14M18 26h12M19 31h10M20 36h8M22 41h4"/></g></symbol>
+    <symbol id="icon-t-ortho" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="17" width="9" height="14" rx="3"/><rect x="19.5" y="17" width="9" height="14" rx="3"/><rect x="34" y="17" width="9" height="14" rx="3"/><path d="M2 24h44"/></g></symbol>
+    <symbol id="icon-t-esthetic" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l3.2 8.8L36 18l-8.8 3.2L24 30l-3.2-8.8L12 18l8.8-3.2Z"/><path d="M37 30l1.6 4.4L43 36l-4.4 1.6L37 42l-1.6-4.4L31 36l4.4-1.6Z"/></g></symbol>
+    <symbol id="icon-t-kids" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="24" cy="24" r="17"/><circle cx="18" cy="21" r="1.4" fill="currentColor"/><circle cx="30" cy="21" r="1.4" fill="currentColor"/><path d="M17 29c3.8 4 10.2 4 14 0"/></g></symbol>
+    <symbol id="icon-t-care" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40L30 18"/><rect x="28" y="6" width="9" height="16" rx="2" transform="rotate(45 32.5 14)"/><path d="M33 9.5l-2.5-2.5M36.5 13l-2.5-2.5M40 16.5l-2.5-2.5"/></g></symbol>
+  </svg>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
