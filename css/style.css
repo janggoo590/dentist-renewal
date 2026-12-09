@@ -1,5 +1,5 @@
 /* =========================================================
-   시온치과 — 홈페이지 리뉴얼
+   서울시온치과의원 — 홈페이지 리뉴얼
    ========================================================= */
 :root {
   --c-bg: #f5f8f7;
@@ -17,12 +17,13 @@
   --radius: 20px;
   --radius-sm: 12px;
   --header-h: 72px;
+  --notice-h: 30px;
   --shadow: 0 10px 30px -12px rgba(27, 43, 47, .18);
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--notice-h) + var(--header-h)); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -68,18 +69,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- 헤더 ---------- */
 .site-header {
-  position: sticky; top: 0; z-index: 50; height: var(--header-h);
+  position: sticky; top: 0; z-index: 50;
   background: rgba(245, 248, 247, .86);
   backdrop-filter: saturate(140%) blur(12px);
   -webkit-backdrop-filter: saturate(140%) blur(12px);
   transition: box-shadow .3s;
 }
 .site-header.is-scrolled { box-shadow: 0 1px 0 var(--c-line); }
-.header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.logo { display: flex; align-items: center; gap: 10px; }
-.logo-mark { width: 30px; height: 30px; color: var(--c-primary); }
-.logo-text { display: flex; flex-direction: column; font-size: 19px; font-weight: 700; line-height: 1.15; }
-.logo-text small { font-size: 9.5px; font-weight: 500; letter-spacing: .14em; color: var(--c-ink-soft); }
+.header-inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; }
+/* 비공식 시안 안내 바 (닫기 없음, 헤더와 함께 고정) */
+.notice-bar {
+  height: var(--notice-h); padding: 0 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c-ink); color: rgba(255, 255, 255, .82);
+  font-size: 12.5px; letter-spacing: -.005em; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.logo { display: flex; align-items: center; }
+.logo img { width: auto; height: 40px; }
 
 .site-nav { display: flex; align-items: center; gap: 36px; }
 .site-nav ul { display: flex; gap: 32px; }
@@ -137,7 +144,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .quick-item { display: flex; align-items: center; gap: 16px; padding: 28px 32px; transition: background-color .2s; }
 .quick-item + .quick-item { border-left: 1px solid var(--c-line); }
-.quick-item:hover { background: var(--c-primary-tint); }
+a.quick-item:hover { background: var(--c-primary-tint); }
 .quick-item:first-child { border-radius: var(--radius) 0 0 var(--radius); }
 .quick-item:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
 .quick-item svg { flex: none; width: 28px; height: 28px; color: var(--c-primary); }
@@ -236,8 +243,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .footer-logo { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 10px; }
 .footer-meta { text-align: right; }
 .footer-meta a { color: #fff; font-weight: 600; }
-.copyright { margin-top: 10px; }
-.demo-note { font-size: 12px; opacity: .7; }
+.unofficial { margin-top: 10px; }
 
 /* ---------- 등장 효과 ---------- */
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
@@ -261,6 +267,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 860px) {
   :root { --header-h: 64px; }
   .br-pc { display: none; }
+  .logo img { height: 34px; }
   .section { padding: 88px 0; }
 
   .nav-toggle {
@@ -280,7 +287,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .nav-toggle[aria-expanded="true"] .nav-toggle-bar::after { transform: translateY(-7px) rotate(-45deg); }
 
   .site-nav {
-    position: fixed; inset: var(--header-h) 0 auto 0;
+    position: fixed; inset: calc(var(--notice-h) + var(--header-h)) 0 auto 0;
     flex-direction: column; align-items: stretch; gap: 0;
     padding: 8px 24px 28px; background: var(--c-bg); box-shadow: 0 12px 24px -12px rgba(27, 43, 47, .2);
     visibility: hidden; opacity: 0; transform: translateY(-8px);
@@ -324,6 +331,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 @media (max-width: 420px) {
+  .notice-bar { font-size: 11.5px; }
   .container { width: calc(100% - 40px); }
   .treat-grid { grid-template-columns: 1fr; }
 }
