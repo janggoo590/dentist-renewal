@@ -24,7 +24,7 @@
 `index.html` OG 태그의 `__SITE_URL__` 은 배포 때 워크플로가 실제 주소로 바꿉니다 (링크 미리보기용).
 코드에 개인 계정 주소가 들어가지 않도록 하기 위한 장치입니다.
 
-> 검색 노출 차단: 포트폴리오용 비공식 시안이라 모든 페이지에 `<meta name="robots" content="noindex, nofollow">` 를 넣었습니다.
+> 검색 노출 차단: 포트폴리오용 가상 브랜드 사이트(실제 운영 병원 아님)라 모든 페이지에 `<meta name="robots" content="noindex, nofollow">` 를 넣었습니다.
 > 프로젝트 페이지(`github.io/저장소명`)에서는 `robots.txt` 가 적용되지 않으므로 이 meta 태그가 기준입니다.
 > canonical·sitemap.xml·구조화 데이터(JSON-LD)는 두지 않으며, Search Console 등록도 하지 않습니다.
 
@@ -41,7 +41,7 @@
 
 ## 도메인 연결 (현재: 미정)
 
-1. 도메인은 **업체(서울시온치과의원) 명의**로 구매
+1. 도메인은 작업자 또는 이전받을 회사 명의로 구매 (가상 브랜드라 병원 명의 없음, 실제 병원과 헷갈리는 이름은 피함)
 2. 저장소 Settings → Pages → Custom domain 에 `www.도메인` 입력
 3. 도메인 구매처 DNS 에 CNAME 추가: `www` → `[GitHub 계정].github.io`
    - 기존 `@`(루트)·MX(메일) 레코드는 건드리지 않습니다
@@ -50,16 +50,16 @@
 
 ## 문의 폼 (데모 유지)
 
-포트폴리오용 시안이므로 실제 연결하지 않습니다. 아래는 참고용입니다.
+포트폴리오용 가상 브랜드 사이트이므로 실제 연결하지 않습니다. 아래는 참고용입니다.
 
 ### 실제 연결 방법 (참고)
 
-지금은 `js/main.js` 의 submit 처리에서 안내창만 띄웁니다. 실제 운영 시:
+폼은 상담 문의 팝업(`index.html` 의 `#consult`) 안에 있고, 지금은 `js/main.js` 의 submit 처리에서 팝업 안 완료 메시지만 보여 줍니다. 실제 운영 시:
 
-1. Web3Forms 또는 Formspree 계정을 **업체 명의 이메일**로 만들고 Access Key 발급
+1. Web3Forms 또는 Formspree 계정을 **운영 주체 명의 이메일**로 만들고 Access Key 발급
 2. 정적 사이트라 키를 서버에 숨길 수 없으므로, 공개돼도 되는 폼 전용 키(Web3Forms Access Key)만 사용하거나
    Cloudflare Pages Functions 로 옮겨 환경변수로 관리
-3. `main.js` 의 `modal.showModal()` 부분을 `fetch` 전송으로 교체 (허니팟·동의 체크는 그대로 유지)
+3. `main.js` submit 처리의 완료 메시지 전환 앞에 `fetch` 전송을 넣기 (허니팟·동의 체크는 그대로 유지)
 4. 이 문서와 `HANDOVER.md` 의 외부 서비스 목록에 추가
 
 ## (선택) Cloudflare Pages 로 옮길 때
