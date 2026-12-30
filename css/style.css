@@ -285,11 +285,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: grid; grid-template-columns: repeat(3, 1fr); min-height: var(--quick-h);
   background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-sm); box-shadow: var(--shadow);
 }
-.quick-item { display: flex; align-items: center; gap: 16px; padding: 0 36px; }
+.quick-item { display: flex; align-items: center; gap: 17.6px; padding: 0 clamp(20px, 3vw, 36px); }
 .quick-item + .quick-item { border-left: 1px solid var(--c-line); }
-.quick-item svg { flex: none; width: 26px; height: 26px; color: var(--c-primary); }
-.quick-item p { display: flex; flex-direction: column; color: var(--c-ink-soft); font-size: 14.5px; line-height: 1.5; }
-.quick-item strong { color: var(--c-ink); font-size: 15.5px; font-weight: 700; }
+.quick-item svg { flex: none; width: 28.6px; height: 28.6px; color: var(--c-primary); }
+.quick-item p { display: flex; flex-direction: column; color: var(--c-ink-soft); font-size: 16px; line-height: 1.5; }
+.quick-item strong { color: var(--c-ink); font-size: 17px; font-weight: 700; }
+/* 데스크톱(가로 3칸): 아이콘 + 글자를 칸 가운데로 (글자는 왼쪽 정렬 유지). 모바일(860px 이하)은 왼쪽 정렬 그대로 */
+@media (min-width: 861px) {
+  .quick-item { justify-content: center; }
+  .quick-item p { flex: 0 1 auto; width: fit-content; text-align: left; }
+}
 
 /* ---------- 3. 병원 소개 ---------- */
 .about-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 64px; align-items: start; }
@@ -297,63 +302,86 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .about-catch { margin-bottom: 24px; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.6; font-weight: 800; letter-spacing: -.03em; color: var(--c-primary); }
 .about-text p:not(.about-catch) { font-size: 17px; color: var(--c-ink); }
 
-/* 이미지 캐러셀: 가운데가 크고 양옆이 작은 3장 (위치는 JS 가 data-pos 로 지정) */
-.fc-track { margin-top: 120px; }
-/* 사진 크기는 가운데 사진 높이(--fc-h) 하나로 정하고, 나머지는 기존 비율 그대로 계산
-   (가운데 36 × 28.2, 양옆 29 × 18.6, 양옆 바깥 끝 사이 = 가운데 높이 × 3.546 — 기존 cqw 값과 같은 비율) */
-.feature-carousel { container-type: inline-size; --fc-h: 28.2cqw; }
-
-/* 스크롤 모드 (main.js 가 데스크톱에서만 .is-scroll 을 붙임 → JS 실패·모바일·동작 줄이기는 일반 캐러셀)
-   래퍼 높이 = 고정 영역 높이(--fc-pin-h) + 넘김 횟수(--fc-turns = 장수 − 1) × 한 장당 스크롤 거리(--fc-step) */
-.fc-track {
-  --fc-step: 50vh;                         /* 한 장당 스크롤 거리 */
-  --fc-turns: 5;                           /* 넘김 횟수 (JS 가 장수 − 1 로 다시 지정) */
-  --fc-pin-h: calc(var(--vh-full) - var(--notice-h) - var(--header-h));  /* 고정 영역 = 헤더 아래 화면 전체 */
+/* 카드 캐러셀: 연한 녹색 띠 위에 카드가 한 줄로 흐르고 양끝 카드는 화면 밖으로 잘림
+   모든 카드를 같은 격자 칸에 겹쳐 두고(높이는 가장 긴 카드에 맞음) main.js 가 정한 --off(현재 장에서 몇 칸)만큼 옆으로 옮김
+   --side(−1·0·1): 가운데 카드가 커진 만큼 양옆을 더 밀어 보이는 간격을 같게 */
+.section.about { padding-bottom: 0; }   /* 녹색 띠가 섹션 맨 아래까지 */
+.fc-band { margin-top: 88px; padding: 104px 0 96px; overflow-x: clip; background: var(--c-primary-tint); }
+.feature-carousel {
+  --fc-w: 300px;            /* 카드 폭 */
+  --fc-gap: 40px;           /* 카드 사이 간격 */
+  --fc-near: 12px;          /* 가운데 카드 양옆에 더하는 간격 */
+  --fc-scale: 1.08;         /* 가운데 카드 크기 */
+  --fc-fade: 120px;         /* 좌우 끝이 배경색으로 사라지는 폭 */
+  --fc-op-1: .85;           /* 투명도: 바로 옆 */
+  --fc-op-2: .45;           /*         두 칸 옆 */
+  --fc-op-3: .2;            /*         그보다 먼 카드 */
+  --fc-op-hover: .15;       /*         마우스를 올리면 더하는 값 */
 }
-/* 고정 영역이 위아래 여백을 직접 가지므로 섹션 아래 padding·래퍼 위 여백은 정리 → 고정이 풀린 뒤 빈 공간이 겹치지 않음 */
-.about:has(> .fc-track.is-scroll) { padding-bottom: 0; }
-.fc-track.is-scroll { margin-top: 40px; }
-/* 늘리는 공간은 padding 이 아닌 안쪽 빈 블록으로: sticky 는 부모의 콘텐츠 영역 안에서만 움직여서
-   padding 으로 늘리면 고정될 구간이 0 이 됨 */
-.fc-track.is-scroll::after { content: ""; display: block; height: calc(var(--fc-turns) * var(--fc-step)); }
-.fc-track.is-scroll .feature-carousel {
-  position: sticky; top: calc(var(--notice-h) + var(--header-h));
-  height: var(--fc-pin-h);
-  display: flex; flex-direction: column; justify-content: center;   /* 사진·제목·설명·화살표·점 세로 가운데 → 위아래 여백 같음 */
-  width: min(1680px, 100% - 48px);
-  /* 가운데 사진 높이: 고정 영역의 52% (최소 240px, 최대 640px).
-     양옆 사진까지 가로에 들어가도록 너비 기준(28.2cqw) 이하로 */
-  --fc-h: min(clamp(240px, var(--fc-pin-h) * .52, 640px), 28.2cqw);
-}
-.fc-stage { position: relative; height: var(--fc-h); touch-action: pan-y; }
+.feature-carousel:focus-visible { outline-offset: -3px; }
+.fc-stage { position: relative; display: grid; justify-items: center; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.fc-stage.is-dragging, .fc-stage.is-dragging * { cursor: grabbing; }
 .fc-item {
-  --fc-side-w: calc(var(--fc-h) * 1.028);  /* 양옆 사진 너비 (29 / 28.2) */
-  position: absolute; top: 0; left: calc(50cqw - var(--fc-side-w) / 2);
-  width: var(--fc-side-w); height: calc(var(--fc-h) * .66);   /* 양옆 사진 높이 (18.6 / 28.2) */
-  opacity: 0; z-index: 0; cursor: pointer;
-  transition: left .6s var(--ease), width .6s var(--ease), height .6s var(--ease), opacity .6s var(--ease), box-shadow .6s;
+  grid-area: 1 / 1; display: grid; width: var(--fc-w); cursor: pointer;
+  transform: translate3d(calc(var(--off, 0) * (var(--fc-w) + var(--fc-gap)) + var(--side, 0) * (var(--fc-w) * (var(--fc-scale) - 1) / 2 + var(--fc-near)) + var(--drag, 0px)), 0, 0);
+  opacity: var(--op, 1); transition: transform .6s var(--ease), opacity .6s var(--ease);
 }
-.fc-item[data-pos="prev"] { left: calc(50cqw - var(--fc-h) * 1.773); opacity: 1; z-index: 1; }
-.fc-item[data-pos="next"] { left: calc(50cqw + var(--fc-h) * 1.773 - var(--fc-side-w)); opacity: 1; z-index: 1; }
-.fc-item[data-pos="current"] {
-  left: calc(50cqw - var(--fc-h) * .6383); width: calc(var(--fc-h) * 1.2766); height: var(--fc-h);   /* 가운데 (36 / 28.2) */
-  opacity: 1; z-index: 2; cursor: default;
-  box-shadow: var(--shadow);
+.fc-item[data-dist="1"] { --op: var(--fc-op-1); }
+.fc-item[data-dist="2"] { --op: var(--fc-op-2); }
+.fc-item[data-dist="3"] { --op: var(--fc-op-3); }   /* 세 칸 이상 */
+.fc-item.is-current { z-index: 1; cursor: inherit; }
+.fc-stage.is-dragging .fc-item, .fc-item.no-anim, .fc-item.no-anim .fc-card { transition: none; }
+.fc-card {
+  display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid transparent; border-radius: 20px; background: var(--c-surface);
+  transition: transform .6s var(--ease), border-color .3s, box-shadow .6s var(--ease);
 }
-.fc-bottom { margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 32px; }
-.fc-captions { display: grid; width: min(460px, 100%); text-align: center; }
-.fc-caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
-.fc-caption.is-active { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
-.fc-caption h3 { font-size: clamp(22px, 1.9vw, 28px); font-weight: 800; letter-spacing: -.03em; color: var(--c-primary); }
-.fc-caption p { margin-top: 14px; font-size: 16.5px; color: var(--c-ink); }
-/* 진행 표시: 점 4개 */
-.fc-dots { margin-top: 20px; display: flex; justify-content: center; gap: 8px; }
-.fc-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--c-line); transition: background-color .3s, transform .3s var(--ease); }
-.fc-dots span.is-active { background: var(--c-primary); transform: scale(1.35); }
-/* 처음·끝 화살표 비활성 (스크롤 모드) */
-.round-btn[aria-disabled="true"], .round-btn[aria-disabled="true"]:hover {
-  opacity: .35; cursor: default; border-color: var(--c-line); background: #fff; color: var(--c-primary);
+.fc-item.is-current .fc-card { transform: scale(var(--fc-scale)); border-color: var(--c-primary); box-shadow: var(--shadow); }
+@media (hover: hover) {
+  .fc-item:not(.is-current):hover { opacity: calc(var(--op) + var(--fc-op-hover)); }
+  .fc-item[data-dist="1"]:hover .fc-card { border-color: rgba(31, 90, 61, .4); }
 }
+/* 좌우 끝: 띠 배경색으로 서서히 사라짐 (위아래는 커진 카드와 그림자까지 덮음) */
+.fc-stage::before, .fc-stage::after {
+  content: ""; position: absolute; top: -48px; bottom: -48px; left: 0; z-index: 2; width: var(--fc-fade); pointer-events: none;
+  background: linear-gradient(90deg, var(--c-primary-tint), rgba(234, 242, 236, 0));
+}
+.fc-stage::after { left: auto; right: 0; transform: scaleX(-1); }
+.fc-photo { flex: none; aspect-ratio: 4 / 3; border-radius: 0; }
+.fc-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 20px 22px 18px; }
+.fc-badge { padding: 3px 12px; border-radius: 999px; background: var(--c-primary); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.6; transition: background-color .4s; }
+.fc-item.is-current .fc-badge { background: #2f7d56; }
+.fc-title { margin-top: 12px; font-size: 19.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.03em; }
+.fc-desc { margin-top: 8px; font-size: 15.5px; line-height: 1.6; color: var(--c-ink-soft); }
+.fc-more { display: inline-flex; align-items: center; gap: 2px; margin-top: auto; padding-top: 16px; font-size: 14px; font-weight: 700; color: var(--c-primary); }
+.fc-more svg { width: 15px; height: 15px; }
+.fc-item.is-current .fc-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.feature-carousel .slide-nav { margin-top: 72px; }
+
+/* 태블릿 */
+@media (max-width: 1100px) {
+  .feature-carousel { --fc-w: 260px; --fc-gap: 32px; --fc-fade: 80px; }
+}
+/* 모바일: 가운데 카드 + 양옆 카드가 조금씩 (합쳐서 약 1.2장) */
+@media (max-width: 600px) {
+  .feature-carousel { --fc-gap: 14px; --fc-near: 0px; --fc-fade: 0px; --fc-op-1: .6; --fc-op-2: .6; --fc-op-3: .6; --fc-scale: 1.04; --fc-w: calc((100vw - 2 * var(--fc-gap)) / (var(--fc-scale) + .2)); }
+}
+
+/* 하단 내비게이션 공통 (병원 소개 카드 · 병원 둘러보기): 진행 막대 · (번호) · 이전 · 다음 · (정지/재생)
+   --n = 장 수, --i = 현재 장(0부터) — main.js 의 bindSlideNav 가 넣음
+   기본: 1/장 수 길이의 막대가 현재 위치로 이동 / .slide-nav--fill: 처음부터 현재 장까지 채움, 막대가 남는 폭을 모두 씀 */
+.slide-nav { margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 20px; }
+.slide-prev { margin-left: 4px; }
+.slide-nav .round-btn + .round-btn { margin-left: -10px; }   /* 버튼끼리는 붙여서 (간격 10px) */
+.slide-no { flex: none; font-size: 15px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--c-ink); }
+.slide-progress { position: relative; flex: 0 1 620px; min-width: 60px; height: 6px; border-radius: 10px; background: rgba(17, 17, 17, .15); overflow: hidden; }
+.slide-progress-fill {
+  position: absolute; top: 0; left: 0; height: 100%; width: calc(100% / var(--n, 1)); transform: translateX(calc(var(--i, 0) * 100%));
+  border-radius: 10px; background: var(--c-primary); transition: transform .3s ease;
+}
+.slide-nav--fill .slide-progress { flex: 1 1 0; }
+.slide-nav--fill .slide-progress-fill { width: 100%; transform: translateX(calc((var(--i, 0) + 1) / var(--n, 1) * 100% - 100%)); transition-duration: .6s; }
+.slide-pause svg { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.slide-pause[aria-pressed="false"] .ico-play, .slide-pause[aria-pressed="true"] .ico-pause { display: none; }
 
 /* ---------- 4. 의료진 ---------- */
 .doc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
@@ -376,7 +404,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .doc-person::after { z-index: 1; bottom: 14px; text-align: center; }
 .doc-person.is-active { opacity: 1; }
-.doc-person.has-image { background-size: contain; }
+.doc-person.has-image { right: 8%; width: 70%; background-size: contain; }   /* 여백 없이 자른 상반신 → 머리가 카드 위로 넘침 */
+.doc-person--wide.has-image { right: 3%; width: 81%; }   /* 팔 폭이 넓은 사진(서지훈): 두 사람의 키가 같아 보이게 */
 .doc-person.has-image::before { content: none; }
 
 .doc-title { font-size: clamp(20px, 1.7vw, 24px); font-weight: 800; letter-spacing: -.03em; color: var(--c-primary); }
@@ -397,35 +426,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .doc-arrows { margin-top: 32px; display: flex; gap: 10px; }
 .doc-note { margin-top: 24px; font-size: 13px; color: var(--c-ink-soft); }
 
-/* 원장 인사말 — 기본(좁은 화면): 약력 아래 가로형 버튼 + 아래로 펼쳐지는 아코디언 (grid-template-rows 0fr → 1fr)
-   넓은 화면(아래 @container)에서는 약력 오른쪽 원형 버튼 + 그 자리에서 커지며 열리는 카드 */
-.doc-info { container: doc-info / inline-size; }
+/* 원장님 인사말 — 기본(1199px 이하): 약력 아래 가로형 버튼 + 아래로 펼쳐지는 아코디언 (grid-template-rows 0fr → 1fr)
+   넓은 화면(아래 1200px 이상)에서는 정보 영역 오른쪽 원형 버튼 → 사진·정보가 왼쪽으로 밀리고 오른쪽에 패널
+   열림 상태 클래스는 .doc-layout.is-greet-open 하나 (main.js) */
 .doc-greet { margin-top: 28px; }
 .doc-greet-btn {
-  display: flex; align-items: center; gap: 10px; width: 100%; height: 56px; padding: 0 20px;
-  border: 1.5px solid var(--c-primary-deep); border-radius: 999px; background: #fff; cursor: pointer;
-  font-size: 16px; font-weight: 700; color: var(--c-primary-deep);
-  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; padding: 0 20px;
+  border: 1.5px solid var(--c-primary); border-radius: 999px; background: var(--c-primary); cursor: pointer;
+  font-size: 17px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: #fff;
+  transition: background-color .45s var(--ease), color .45s var(--ease);
 }
-.doc-greet-quote { flex: none; width: 22px; height: 22px; fill: currentColor; }
-.doc-greet-label { flex: 1; text-align: left; }
-/* + 아이콘 (두 막대). 열리면 45° 돌아 X 모양 */
-.doc-greet-plus { position: relative; flex: none; width: 16px; height: 16px; transition: transform .3s var(--ease); }
-.doc-greet-plus::before, .doc-greet-plus::after {
-  content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px;
-  border-radius: 2px; background: currentColor;
-}
-.doc-greet-plus::after { transform: rotate(90deg); }
+/* 열리면 색 반전 (흰 배경 · 딥 그린 글자·테두리) */
+.is-greet-open .doc-greet-btn { background: #fff; color: var(--c-primary); }
 @media (hover: hover) {
-  .doc-greet-btn:hover .doc-greet-plus { transform: rotate(90deg); }
+  .is-greet-open .doc-greet-btn:hover { background: var(--c-primary-tint); }
 }
-.doc-greet-btn[aria-expanded="true"] .doc-greet-plus { transform: rotate(45deg); }
 
 .doc-greet-card {
   display: grid; grid-template-rows: 0fr; visibility: hidden;
   transition: grid-template-rows .45s var(--ease), visibility 0s linear .45s;
 }
-.doc-greet.is-open .doc-greet-card { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.is-greet-open .doc-greet-card { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 .doc-greet-inner { min-height: 0; overflow: hidden; }
 .doc-greet-content { position: relative; padding: 24px 4px 8px; }
 .doc-greet-close {
@@ -440,40 +461,63 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .doc-greet-text { margin-top: 16px; font-size: 17px; line-height: 1.75; color: var(--c-ink); }
 .doc-greet-sign { margin-top: 20px; text-align: right; font-size: 14px; font-weight: 700; color: var(--c-ink-soft); }
 
-/* 넓은 화면: 약력 오른쪽에 원형 버튼, 카드는 버튼 자리를 기준점으로 확대 + 페이드.
-   약력 칸(최소 약 240px) + 간격 40px + 카드 430px 이 들어갈 때만 → 모자라면 위의 아코디언 그대로 */
-@media (min-width: 1101px) {
-  /* 인사말 카드 자리를 만들기 위해 오른쪽(정보) 칸을 넓게 (사진 .8 : 정보 1.2, 컨테이너는 헤더와 같은 1360px) */
-  .doc-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-  @container doc-info (min-width: 710px) {
-    .doc-body { --greet-w: 430px; --greet-btn: 130px; --greet-top: 64px;
-      display: grid; grid-template-columns: minmax(0, 1fr) var(--greet-w); column-gap: 40px; }
-    .doc-panel { grid-column: 1; grid-row: 1; }
-    .doc-greet { grid-column: 2; grid-row: 1; position: relative; margin-top: 0; padding-top: var(--greet-top); }
-    .doc-greet-btn {
-      flex-direction: column; justify-content: center; gap: 6px;
-      width: var(--greet-btn); height: var(--greet-btn); padding: 0; border-width: 2px; border-radius: 50%;
-      font-size: 15px; line-height: 1.3;
-    }
-    .doc-greet-quote { width: 26px; height: 26px; }
-    .doc-greet-label { flex: none; text-align: center; }
-    .doc-greet-plus { width: 14px; height: 14px; }
-    @media (hover: hover) {
-      .doc-greet-btn:hover { transform: scale(1.05); box-shadow: var(--shadow); }
-    }
-    /* 카드: 버튼과 같은 왼쪽 위에서 시작, 버튼 가운데를 기준점으로 커짐 */
-    .doc-greet-card {
-      position: absolute; z-index: 5; top: 0; left: 0; width: var(--greet-w);
-      grid-template-rows: 1fr; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow);
-      transform-origin: calc(var(--greet-btn) / 2) calc(var(--greet-top) + var(--greet-btn) / 2);
-      opacity: 0; transform: scale(.3);
-      transition: opacity .45s var(--ease), transform .45s var(--ease), visibility 0s linear .45s;
-    }
-    .doc-greet.is-open .doc-greet-card { opacity: 1; transform: none; }
-    .doc-greet-content { padding: 44px 40px 36px; }
-    .doc-greet-title { padding-right: 32px; }
-    .doc-greet-close { display: grid; }
+/* 넓은 화면: 사진 + 정보 + 원형 버튼을 한 묶음으로 가운데 정렬. 열면 묶음이 왼쪽으로 밀리고(transform) 오른쪽에서 패널이 들어옴
+   열린 폭(줄인 사진 + 간격 + 정보 + 버튼 + 패널)이 헤더 콘텐츠 폭(--doc-w)을 넘지 않도록 사진 폭(--doc-photo)을 거꾸로 계산 */
+@media (min-width: 1200px) {
+  .doctors { container-type: inline-size; overflow-x: clip; }   /* cqw = 스크롤바를 뺀 섹션 폭 */
+  .doc-layout {
+    --doc-w: min(1360px, 100cqw - 48px);
+    --doc-gap: clamp(32px, (100cqw - 1000px) * .13, 56px);      /* 사진 ↔ 정보 */
+    --doc-info-w: 270px;
+    --greet-btn: 130px;
+    --greet-gap: 16px;                                          /* 정보 ↔ 버튼 */
+    --greet-lap: 40px;                                          /* 버튼이 패널 왼쪽 가장자리에 걸치는 폭 */
+    --greet-w: clamp(420px, 31cqw, 460px);
+    --doc-scale: .88;                                           /* 열렸을 때 사진 크기 */
+    --doc-photo: min(520px, (var(--doc-w) - var(--doc-gap) - var(--doc-info-w) - var(--greet-gap) - var(--greet-btn) + var(--greet-lap) - var(--greet-w)) / var(--doc-scale));
+    /* 닫힌 묶음과 열린 묶음이 모두 가운데에 오도록 하는 이동 거리 */
+    --doc-shift: calc((var(--greet-lap) - var(--greet-w) - var(--doc-photo) * (1 - var(--doc-scale))) / 2);
+    --doc-move: .65s cubic-bezier(.22, 1, .36, 1);
+    grid-template-columns: var(--doc-photo) var(--doc-info-w); justify-content: center; column-gap: var(--doc-gap);
+    padding-right: calc(var(--greet-gap) + var(--greet-btn));   /* 원형 버튼 자리 (묶음의 오른쪽 끝) */
   }
+  .doc-visual { transform-origin: right center; transition: transform var(--doc-move); }
+  .doc-info { position: relative; transition: transform var(--doc-move); }
+  .is-greet-open .doc-visual { transform: translateX(var(--doc-shift)) scale(var(--doc-scale)); }
+  .is-greet-open .doc-info { transform: translateX(var(--doc-shift)); }
+
+  .doc-greet { margin-top: 0; }
+  .doc-greet-btn {
+    position: absolute; z-index: 2; left: calc(100% + var(--greet-gap)); top: calc(50% - var(--greet-btn) / 2);
+    width: var(--greet-btn); height: var(--greet-btn); padding: 0 32px; border-radius: 50%;
+    white-space: normal; word-break: keep-all; text-align: center;   /* 좌우 여백으로 띄어쓰기에서 두 줄: 원장님 / 인사말 */
+    transition: transform var(--doc-move), background-color var(--doc-move), color var(--doc-move), box-shadow var(--doc-move);
+  }
+  @media (hover: hover) {
+    .doc-greet-btn:hover { transform: scale(1.05); box-shadow: var(--shadow); }
+  }
+  /* 열리면 제자리(원 중심)에서 130 → 약 88px. 줄어든 뒤 글자 약 13.6px · 테두리 약 1.5px 로 보이도록 미리 키운 값 */
+  .is-greet-open .doc-greet-btn, .is-greet-open .doc-greet-btn:hover {
+    transform: scale(.68); box-shadow: none; font-size: 20px; border-width: 2.2px;
+  }
+  .doc-greet-card {
+    position: absolute; z-index: 1; top: 50%; width: var(--greet-w);
+    left: calc(100% + var(--greet-gap) + var(--greet-btn) - var(--greet-lap));
+    grid-template-rows: 1fr; border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); box-shadow: var(--shadow);
+    opacity: 0; transform: translate(80px, -50%);
+    transition: opacity var(--doc-move), transform var(--doc-move), visibility 0s linear .65s;
+  }
+  .is-greet-open .doc-greet-card { opacity: 1; transform: translate(0, -50%); }
+  .doc-greet-content { padding: 40px 36px 32px calc(var(--greet-lap) + 24px); }
+  .doc-greet-title { padding-right: 28px; }
+  .doc-greet-text { font-size: 16px; }
+  .doc-greet-close { display: grid; }
+  .doc-greet-close:hover { background: var(--c-primary-tint); }
+}
+
+/* 동작 줄이기: 패널이 그 즉시 보여야 제목으로 포커스가 감 (전역 .01ms 전환은 안쪽 요소마다 한 프레임씩 늦어짐) */
+@media (prefers-reduced-motion: reduce) {
+  .doc-greet-card, .doc-greet-card * { transition: none !important; }
 }
 
 /* ---------- 5. 임플란트 · 특장점 ---------- */
@@ -482,15 +526,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .point-list { border-top: 1px solid var(--c-line); }
 .point-row {
   display: grid; align-items: center;
-  grid-template-columns: 64px 130px 260px minmax(0, 640px);
-  column-gap: 40px; padding: 36px 24px;
+  grid-template-columns: 48px 130px 194px minmax(0, 1fr);   /* 번호·이미지·제목(가장 긴 제목 폭)은 고정, 설명이 남는 폭을 모두 씀 */
+  column-gap: 28px; padding: 36px 24px;
   border-bottom: 1px solid var(--c-line);
   transition: background-color .3s var(--ease);
 }
 .point-num { font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--c-accent); font-variant-numeric: tabular-nums; }
 .point-img { width: 130px; transition: transform .4s var(--ease); }
 .point-title { font-size: 23px; font-weight: 800; line-height: 1.4; letter-spacing: -.02em; color: var(--c-primary); }
-.point-desc { max-width: 640px; font-size: 19px; line-height: 1.7; color: var(--c-ink); text-wrap: balance; }   /* 줄 길이를 고르게 나눔 */
+.point-desc { margin-left: 12px; font-size: 19px; line-height: 1.7; color: var(--c-ink); text-wrap: balance; }   /* 제목과의 간격 = 28 + 12 = 40px. 넓으면 한 줄, 좁으면 줄 길이를 고르게 나눔 */
 /* 커서를 올리면 행 배경이 아주 옅은 그린, 원형 이미지가 살짝 커짐 (터치 기기 제외) */
 @media (hover: hover) {
   .point-row:hover { background-color: var(--c-bg-soft); }
@@ -569,7 +613,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tags li { padding: 3px 12px; border-radius: 999px; background: var(--c-primary-tint); color: var(--c-primary-dark); font-size: 13px; font-weight: 600; }
 
 .subjects { margin-top: 120px; }
-.subjects-title { margin-bottom: 36px; text-align: center; font-size: clamp(22px, 2vw, 28px); font-weight: 800; letter-spacing: -.03em; }
+.subjects-title { margin-bottom: 36px; text-align: center; }
+.subjects-title h3 { font-size: clamp(24px, 2.3vw, 32px); font-weight: 800; line-height: 1.35; letter-spacing: -.03em; }
+.subjects-label { margin-bottom: 6px; color: var(--c-primary); font-size: 16px; font-weight: 700; line-height: 1.5; letter-spacing: -.01em; }
 .subject-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .subject { position: relative; padding: 28px; border-radius: var(--radius-sm); background: var(--c-surface); border: 1px solid var(--c-line); }
 
@@ -577,7 +623,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    그리고 그리드 전체가 고정 영역 안에 들어갈 때)
    · 스크롤은 "시작 신호"만: main.js 가 고정 구간 진행률이 기준점을 넘을 때 상태 클래스만 바꾸고,
      움직임은 아래 transition·keyframes 가 시간에 맞춰 재생 (한 번 시작하면 고정이 풀려도 끝까지)
-     .is-title-in      타이틀이 화면 가운데에서 크게 페이드인 (흐림 → 선명, 아래에서 살짝 위로)
+     .is-title-in      화면 가운데에서 크게 페이드인: 작은 문구 먼저 → 제목 (흐림 → 선명, 아래에서 살짝 위로)
      .is-title-settled 타이틀이 뒤로 물러나듯 작아지며 제자리로 (중간에 잠깐 옅어졌다 다시 선명)
      .is-row-in        (카드) 줄마다 스크롤 기준점을 지나면 그 줄 3장이 제자리에서 나타남: 1줄 → 2줄 → 3줄
      .is-complete      애니메이션 없이 완성된 상태 (중간 위치에서 들어왔을 때)
@@ -589,7 +635,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   --subj-pin-dist: 220vh;                  /* 고정 구간 길이 (기준점 사이에 스크롤 여유 · 기준점 값은 main.js 위쪽 SUBJ_MARK_*) */
   --subj-pin-h: calc(var(--vh-full) - var(--notice-h) - var(--header-h));   /* 고정 영역 = 헤더 아래 화면 */
   --subj-ease: cubic-bezier(.22, 1, .36, 1);
-  --subj-title-in: 1.15s;                  /* 1. 타이틀 등장 */
+  --subj-title-in: 1.15s;                  /* 1. 타이틀 등장 (작은 문구·제목 각각의 시간) */
+  --subj-title-gap: .5s;                   /*    작은 문구가 나온 뒤 제목이 시작할 때까지 */
   --subj-title-back: 1.05s;                /* 2. 타이틀이 제자리로 */
   --subj-rest: .2s;                        /*    타이틀이 자리 잡은 뒤 첫 줄까지 쉬는 시간 */
   --subj-row: 1.05s;                       /* 3. 한 줄 등장 시간 */
@@ -607,20 +654,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .subjects.is-scrub .subject-grid { grid-template-columns: repeat(3, 1fr); }   /* 고정 중에는 항상 3열 × 3줄 */
 
-/* 타이틀: 처음 = 가운데·크게·투명·흐림·24px 아래
+/* 타이틀: 묶음은 가운데·크게 놓아 두고, 안의 작은 문구 → 제목이 차례로 등장 (처음 = 투명·흐림·살짝 아래)
    상자 폭 = 글자 폭(fit-content): 키운 크기는 main.js 가 고정 영역 폭의 94% 이하로 제한하므로 화면 밖으로 넘치지 않음
    (상자가 전체 폭이면 2.25배로 키울 때 상자째 양옆으로 넘쳐 가로 스크롤바가 생김) */
 .subjects.is-scrub .subjects-title {
   position: relative; z-index: 3; transform-origin: center;
   width: fit-content; max-width: 100%; margin-inline: auto;
-  opacity: 0; filter: blur(10px);
-  transform: translate3d(var(--sx, 0px), calc(var(--sy, 0px) + 24px), 0) scale(var(--ss, 1));
-}
-.subjects.is-scrub.is-title-in .subjects-title {
-  opacity: 1; filter: none;
   transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(var(--ss, 1));
+}
+.subjects.is-scrub .subjects-title > * {
+  opacity: 0; filter: blur(5px); transform: translate3d(0, 12px, 0);   /* 묶음이 약 2배 커져 있어 실제로는 두 배쯤으로 보임 */
+}
+.subjects.is-scrub.is-title-in .subjects-title > * {
+  opacity: 1; filter: none; transform: none;
   transition: opacity var(--subj-title-in) var(--subj-ease), filter var(--subj-title-in) var(--subj-ease), transform var(--subj-title-in) var(--subj-ease);
 }
+.subjects.is-scrub.is-title-in .subjects-title h3 { transition-delay: var(--subj-title-gap); }
 .subjects.is-scrub.is-title-settled .subjects-title {
   transform: none;
   transition: transform var(--subj-title-back) var(--subj-ease);
@@ -640,17 +689,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
   animation-delay: calc(var(--col, 0) * var(--subj-col-gap));
 }
 @keyframes subj-row-in { to { opacity: 1; transform: none; } }
+/* 등장이 끝난 카드 (main.js 가 카드마다 붙임): 애니메이션을 떼어 마우스 올림 효과가 transform 을 쓸 수 있게 */
+.subjects.is-scrub .subject.is-settled { opacity: 1; transform: none; animation: none; }
 
 /* 완성 상태 (중간 위치에서 들어왔을 때·인쇄) + 키보드 포커스가 들어온 카드는 상태와 상관없이 제자리에 보임 */
 .subjects.is-scrub.is-complete .subjects-title,
-.subjects.is-scrub.is-complete .subject,
-.subjects.is-scrub .subject:focus-within {
+.subjects.is-scrub.is-complete .subjects-title > *,
+.subjects.is-scrub.is-complete .subject:not(.is-settled),
+.subjects.is-scrub .subject:not(.is-settled):focus-within {
   opacity: 1 !important; filter: none !important; transform: none !important; animation: none !important; transition: none !important;
 }
 /* 낮은 화면: 카드 패딩·간격·글자를 줄여 3 × 3 그리드가 고정 영역 안에 들어오게
    (그래도 넘치면 main.js 가 연출을 끄고 일반 방식으로 보여 줌) */
 @media (max-height: 900px) {
-  .subjects.is-scrub .subjects-title { margin-bottom: 24px; }
+  .subjects.is-scrub .subjects-title { margin-bottom: 20px; }
+  .subjects.is-scrub .subjects-title h3 { font-size: 26px; }
+  .subjects.is-scrub .subjects-label { margin-bottom: 4px; font-size: 15px; }
   .subjects.is-scrub .subject-grid { gap: 12px; }
   .subjects.is-scrub .subject { padding: 20px 22px; }
   .subjects.is-scrub .subject p { margin-top: 6px; font-size: 14.5px; line-height: 1.6; }
@@ -658,7 +712,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @media (max-height: 760px) {
   .subjects.is-scrub .subjects-pin { padding-block: 10px; }
-  .subjects.is-scrub .subjects-title { margin-bottom: 16px; font-size: 22px; }
+  .subjects.is-scrub .subjects-title { margin-bottom: 12px; }
+  .subjects.is-scrub .subjects-title h3 { font-size: 22px; line-height: 1.3; }
+  .subjects.is-scrub .subjects-label { margin-bottom: 2px; font-size: 13.5px; }
   .subjects.is-scrub .subject-grid { gap: 10px; }
   .subjects.is-scrub .subject { padding: 14px 18px; }
   .subjects.is-scrub .subject h4 { font-size: 16.5px; }
@@ -667,20 +723,55 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .subjects.is-scrub .tags li { padding: 2px 10px; font-size: 12px; }
 }
 @media print {
-  .subjects-title, .subject { transform: none !important; opacity: 1 !important; filter: none !important; animation: none !important; }
+  .subjects-title, .subjects-title > *, .subject { transform: none !important; opacity: 1 !important; filter: none !important; animation: none !important; }
+}
+/* 마우스 올림·키보드 포커스: 살짝 들림 + 진한 그림자 + 딥 그린 테두리 (원래 테두리 1px 색 + 안쪽 .5px = 1.5px → 크기·글자 위치 그대로)
+   등장이 끝난 카드에만: 스크롤 연출은 .is-liftable, 일반 등장은 .fx-up 이 떨어진 뒤 */
+@media (hover: hover) {
+  .subjects.is-scrub .subject.is-liftable,
+  .subjects:not(.is-scrub) .subject:not(.motion .fx-up) {
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
+  }
+  .subjects.is-scrub .subject.is-liftable:is(:hover, :focus-within),
+  .subjects:not(.is-scrub) .subject:not(.motion .fx-up):is(:hover, :focus-within) {
+    z-index: 1; transform: translateY(-3px); border-color: var(--c-primary);
+    box-shadow: inset 0 0 0 .5px var(--c-primary), 0 12px 24px -9px rgba(15, 46, 31, .16);
+  }
+  /* 들린 만큼 아래를 채워, 카드 맨 아래에 커서를 둬도 떨리지 않게 */
+  .subject:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 5px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .subjects .subject.subject.subject.subject:is(:hover, :focus-within) { transform: none; }   /* 움직임만 빼고 테두리·그림자는 유지 */
 }
 .subject h4 { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
 .subject h4::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 4px 0; border-radius: 50%; background: var(--c-primary); vertical-align: middle; }
 .subject p { margin-top: 8px; font-size: 15px; color: var(--c-ink-soft); }
 
 /* ---------- 7. 장비 소개 ---------- */
-.equip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.equip-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 24px; }
 .equip-card { border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); overflow: hidden; }
-.ph--equip { aspect-ratio: 4 / 3; border-radius: 0; }
-.equip-body { padding: 22px 24px 26px; }
-.equip-card h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+/* 이미지 칸: 1:1 (768px 이하 4:3). 이미지는 여백 없이 자른 투명 배경 → 여백은 아래 inset 값으로만 조절
+   위 9% · 아래 6% · 좌우 6% = 장비가 칸 높이의 85%, 가운데보다 조금 아래 */
+.equip-photo { position: relative; aspect-ratio: 1; overflow: hidden; background: #e9f0ec; --floor: 6%; --shadow-w: 64%; }
+.equip-photo::before {                     /* 바닥 그림자: 장비 발 높이(--floor)에 맞춤 */
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--floor) - 3.5%); width: var(--shadow-w); height: 8%; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(15, 46, 31, .2), rgba(15, 46, 31, .07) 60%, transparent);
+}
+.equip-photo img {
+  position: absolute; left: 6%; top: 9%; width: 88%; height: 85%;
+  object-fit: contain; object-position: center 60%; transform-origin: 50% 100%; transition: transform .5s var(--ease);
+}
+.equip-photo--sterilizer { --floor: 9.6%; --shadow-w: 88%; }   /* 가로로 넓은 장비: 폭에 먼저 닿아 아래가 조금 뜸 */
+.equip-photo--waterline { --shadow-w: 70%; }
+.equip-photo--scanner { --shadow-w: 54%; }
+.equip-photo--ct { --shadow-w: 58%; }
+@media (hover: hover) {
+  .equip-card:hover .equip-photo img { transform: scale(1.04); }
+}
+.equip-body { padding: 22px 24px 26px; text-align: center; }
+.equip-card h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--c-primary); }
 .equip-card h3 small { font-size: 14px; font-weight: 600; color: var(--c-primary); }
-.equip-card p { margin-top: 8px; font-size: 15px; color: var(--c-ink-soft); }
+.equip-card p { margin-top: 8px; font-size: 15px; color: var(--c-ink-soft); text-wrap: balance; }
 
 /* ---------- 8. 병원 둘러보기 (참고 사이트 메인 .centerSlide 구성) ----------
    · 배경: 흰색 단색 (#fff) — 참고 사이트의 .centerSlide__bg 그라데이션 층은 쓰지 않음
@@ -728,33 +819,80 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tour-name { display: block; font-size: clamp(20px, 1.9vw, 28px); font-weight: 700; letter-spacing: -.03em; }
 .tour-desc { display: block; margin-top: 4px; font-size: clamp(14px, 1.1vw, 16px); color: rgba(255, 255, 255, .85); }
 
-/* 아래 한 줄: 진행 막대 · 번호 · 이전 · 다음 (세로 가운데 정렬)
-   진행 막대는 참고: 620×6px, 채움 폭 = 1/장 수, translateX(현재 × 100%), .3s ease
-   화살표는 병원 소개 캐러셀과 같은 공통 .round-btn (48px, 860px 이하 44px) */
-.tour-bottom { margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 20px; }
-.tour-bottom .tour-prev { margin-left: 4px; }
-.tour-bottom .round-btn + .round-btn { margin-left: -10px; }   /* 이전·다음은 붙여서 (간격 10px) */
-.tour-no { flex: none; font-size: 15px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--c-ink); }
-.tour-progress { position: relative; flex: 0 1 620px; min-width: 60px; height: 6px; border-radius: 10px; background: rgba(17, 17, 17, .15); overflow: hidden; }
-.tour-progress-fill {
-  position: absolute; top: 0; left: 0; height: 100%; width: calc(100% / var(--tour-n, 1));
-  border-radius: 10px; background: var(--c-primary); transition: transform .3s ease;
-}
-
+/* 아래 한 줄(진행 막대 · 번호 · 이전 · 다음)은 공통 .slide-nav — 3. 병원 소개에 있음 */
 
 /* ---------- 9. 오시는 길 ---------- */
-.loc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: stretch; }
+.loc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.loc-cols {
+  --loc-row: 68px;   /* 행 높이: 왼쪽 진료시간 표와 오른쪽 주소 목록이 같이 씀 */
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: start;
+}
 .loc-card { padding: 48px; border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); }
 .loc-card .title-lg { margin-bottom: 28px; }
-.hours { width: 100%; border-collapse: collapse; }
-.hours th, .hours td { padding: 14px 4px; border-bottom: 1px solid var(--c-line); text-align: left; font-weight: 400; }
+.hours { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 18px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.hours th, .hours td { height: var(--loc-row); padding: 0 4px; vertical-align: middle; border-bottom: 1px solid var(--c-line); text-align: left; font-weight: 400; }
 .hours th { width: 46%; color: var(--c-ink-soft); }
-.hours em { font-style: normal; font-size: 12px; font-weight: 600; padding: 2px 8px; margin-left: 4px; border-radius: 999px; background: var(--c-primary-tint); color: var(--c-primary-dark); }
-.hours tr.is-today th, .hours tr.is-today td { color: var(--c-primary); font-weight: 700; }
-.hours-note { margin-top: 12px; font-size: 14px; color: var(--c-ink-soft); }
-.addr { margin-top: 28px; font-style: normal; display: grid; gap: 6px; }
-.addr strong { display: inline-block; width: 56px; font-weight: 700; }
-.ph--map { min-height: 440px; border-radius: var(--radius); }
+.hours td { white-space: nowrap; }
+.hours em { display: inline-block; font-style: normal; font-size: 13px; font-weight: 600; line-height: 1.5; padding: 2px 11px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; border-radius: 999px; background: var(--c-primary-tint); color: var(--c-primary-dark); }
+.hours tr.is-today th, .hours tr.is-today td { color: var(--c-primary); font-size: 19.5px; font-weight: 700; }   /* 오늘 요일 줄 */
+.hours-note { margin-top: 16px; font-size: 15px; color: var(--c-ink-soft); }
+/* 주소·전화·주차 = 표의 1·2·3번째 행과 같은 높이 (구분선 없이 줄만 맞춤) */
+.addr { display: grid; grid-auto-rows: var(--loc-row); font-size: 19.5px; line-height: 1.45; font-style: normal; }
+.addr p { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 20px; align-items: baseline; align-content: center; }   /* 항목 이름 칸 고정 → 내용 시작 위치가 같음 */
+.addr strong { font-size: 18px; font-weight: 700; }
+
+/* 가상 지도: 틀(.vmap) 안에서 .vmap-canvas 를 translate + scale 로 움직임 (값은 main.js)
+   핀(.vmap-pin)은 지도 위 한 점(핀 끝)이 기준. --inv = 확대 비율의 역수 → 크기는 그대로, 위치만 따라감 */
+.vmap { position: relative; height: 500px; overflow: hidden; overflow: clip; border: 1px solid var(--c-line); border-radius: var(--radius); background: #f3f2f4; }
+.vmap-stage { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.vmap-stage.is-dragging, .vmap-stage.is-dragging * { cursor: grabbing; }
+.vmap-stage:focus-visible { outline-offset: -4px; }
+.vmap-canvas { position: absolute; left: 0; top: 0; width: 1500px; aspect-ratio: 3 / 2; transform-origin: 0 0; }
+.vmap-canvas img { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+.vmap-pin { position: absolute; left: var(--pin-x, 50%); top: var(--pin-y, 50%); width: 0; height: 0; transform-origin: 0 0; transform: scale(var(--inv, 1)); }
+.vmap.is-moving .vmap-canvas, .vmap.is-moving .vmap-pin { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.vmap-pin-btn {
+  position: absolute; left: 0; bottom: 0; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.vmap-label {
+  position: relative; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px 0 13px; border-radius: 999px;
+  background: var(--c-primary); color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap;
+  box-shadow: 0 6px 16px -4px rgba(15, 46, 31, .4); transition: opacity .2s;
+}
+.vmap-label::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; background: var(--c-primary); transform: rotate(45deg); }
+.vmap-label svg { width: 22px; height: 22px; }
+.vmap-drop { display: block; width: 34px; height: 44px; filter: drop-shadow(0 3px 4px rgba(15, 46, 31, .3)); }
+.vmap-drop path { fill: var(--c-primary); stroke: #fff; stroke-width: 2; }
+.vmap-drop circle { fill: #fff; }
+.vmap-pin-btn[aria-expanded="true"] .vmap-label { opacity: 0; }   /* 말풍선이 같은 자리에 열림 */
+.vmap-pulse { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; pointer-events: none; }
+.vmap-pulse::before, .vmap-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c-primary); opacity: .16; animation: vmap-pulse 2.6s ease-out infinite; }
+.vmap-pulse::after { animation-delay: 1.3s; }
+@keyframes vmap-pulse { from { transform: scale(.15); opacity: .4; } to { transform: scale(1); opacity: 0; } }
+.vmap-pop {
+  position: absolute; left: 0; bottom: 54px; width: 252px; transform: translateX(-50%); padding: 18px 20px;
+  border: 1px solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface); box-shadow: var(--shadow);
+  font-size: 14.5px; line-height: 1.6; cursor: auto; user-select: text; -webkit-user-select: text;
+}
+.vmap-pop[hidden] { display: none; }
+.vmap-pop::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px; background: inherit; border: solid var(--c-line); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.vmap-pop strong { display: block; margin-bottom: 4px; font-size: 17px; font-weight: 800; color: var(--c-primary); }
+.vmap-pop-note { margin-top: 6px; font-size: 13px; color: var(--c-ink-soft); }
+.vmap-ctrl { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+.vmap-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--c-primary); border-radius: 999px;
+  background: var(--c-primary); color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background-color .2s, opacity .2s;
+}
+.vmap-btn:hover { background: var(--c-primary-dark); }
+.vmap-btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.vmap-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.vmap-home { width: auto; padding: 0 18px; }
+.vmap-hint {
+  position: absolute; left: 50%; top: 20px; transform: translateX(-50%); padding: 9px 18px; border-radius: 999px; white-space: nowrap;
+  background: rgba(15, 46, 31, .86); color: #fff; font-size: 14px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .25s;
+}
+.vmap-hint.is-on { opacity: 1; }
 
 /* ---------- 10. 상담 CTA (가로형) ---------- */
 .cta { padding: 0 0 120px; }
@@ -1083,6 +1221,7 @@ body.is-locked { position: fixed; left: 0; right: 0; overflow: hidden; }
   transition-delay: var(--fx-delay, 0s);
 }
 .motion .fx-up.is-in { opacity: 1; transform: none; }
+.motion .subjects-title h3.fx-up { transition-delay: calc(var(--fx-delay, 0s) + .25s); }   /* 진료 과목: 작은 문구가 먼저 */
 
 /* 히어로: 제목 줄 → 설명 → 조작 버튼 순서 (슬라이드가 바뀔 때도 제목·설명은 같은 방식) */
 @keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -1145,12 +1284,13 @@ body.is-locked { position: fixed; left: 0; right: 0; overflow: hidden; }
 
   .subject-grid { grid-template-columns: repeat(2, 1fr); }
 
+
   /* 특장점 (태블릿): 번호·원형 이미지는 왼쪽, 제목·설명은 오른쪽에 위아래로 */
   .point-row { grid-template-columns: 52px 120px minmax(0, 1fr); column-gap: 28px; row-gap: 8px; padding: 32px 20px; }
   .point-num { grid-column: 1; grid-row: 1 / 3; font-size: 32px; }
   .point-img { grid-column: 2; grid-row: 1 / 3; width: 120px; }
   .point-title { grid-column: 3; grid-row: 1; align-self: end; font-size: 22px; }
-  .point-desc { grid-column: 3; grid-row: 2; align-self: start; }
+  .point-desc { grid-column: 3; grid-row: 2; align-self: start; max-width: 640px; margin-left: 0; }
   .equip-grid { grid-template-columns: repeat(2, 1fr); }
 
   /* ONE-STOP (태블릿 가로): 2단 고정은 유지, 카드 여백만 조금 줄임 */
@@ -1182,19 +1322,12 @@ body.is-locked { position: fixed; left: 0; right: 0; overflow: hidden; }
   .quick-item + .quick-item { border-left: 0; border-top: 1px solid var(--c-line); }
 
   /* 2단 → 세로 */
-  .about-intro, .doc-layout, .onestop, .loc-grid { grid-template-columns: 1fr; }
+  .about-intro, .doc-layout, .onestop { grid-template-columns: 1fr; }
   .about-intro { gap: 28px; }
   .about-head { padding-left: 0; }
 
-  /* 캐러셀: 한 장씩 (좌우는 화면 밖) */
-  .fc-track { margin-top: 72px; }
-  .fc-stage { height: 68cqw; overflow: hidden; border-radius: var(--radius-sm); }
-  .fc-item, .fc-item[data-pos] { width: 100cqw; height: 68cqw; }
-  .fc-item { left: 104cqw; }
-  .fc-item[data-pos="prev"] { left: -104cqw; }
-  .fc-item[data-pos="next"] { left: 104cqw; }
-  .fc-item[data-pos="current"] { left: 0; box-shadow: none; }
-  .fc-bottom { margin-top: 28px; gap: 12px; align-items: flex-start; }
+  .fc-band { margin-top: 56px; padding: 56px 0 48px; }
+  .feature-carousel .slide-nav { margin-top: 40px; }
   .round-btn { width: 44px; height: 44px; }
 
   .doc-visual { width: min(480px, 100%); margin-inline: auto; }
@@ -1231,13 +1364,19 @@ body.is-locked { position: fixed; left: 0; right: 0; overflow: hidden; }
   .tour-cap-no { font-size: 12px; margin-bottom: 2px; }
   .tour-name { font-size: 17px; }
   .tour-desc { margin-top: 2px; font-size: 13px; line-height: 1.45; }
-  .tour-bottom { margin-top: 24px; gap: 14px; }
-  .tour-bottom .tour-prev { margin-left: 0; }
-  .tour-bottom .round-btn + .round-btn { margin-left: -6px; }   /* 이전·다음 간격 8px */
-  .tour-no { font-size: 14px; }
+  .slide-nav { margin-top: 24px; gap: 14px; }
+  .slide-prev { margin-left: 0; }
+  .slide-nav .round-btn + .round-btn { margin-left: -6px; }   /* 버튼 간격 8px */
+  .slide-no { font-size: 14px; }
 
   .loc-card { padding: 32px 24px; }
-  .ph--map { min-height: 300px; }
+  .loc-cols { --loc-row: 57px; grid-template-columns: 1fr; gap: 20px; }
+  .hours { font-size: 16.5px; }
+  .hours tr.is-today th, .hours tr.is-today td { font-size: 17px; }
+  .addr { grid-auto-rows: auto; gap: 14px; font-size: 17.5px; }   /* 세로로 쌓이면 줄 맞춤 해제 */
+  .addr strong { font-size: 17px; }
+  .vmap { height: 320px; }
+  .vmap-ctrl { right: 12px; bottom: 12px; }
 
   .cta { padding-bottom: 80px; }
   .cta-inner {
@@ -1261,6 +1400,11 @@ body.is-locked { position: fixed; left: 0; right: 0; overflow: hidden; }
 
 /* 빠른 메뉴 (768px 이하): 화면 아래 가로 바 3칸 균등 + TOP 은 바 위 오른쪽 작은 원 */
 @media (max-width: 768px) {
+  .equip-photo { aspect-ratio: 4 / 3; --shadow-w: 46%; }
+  .equip-photo--sterilizer { --floor: 6%; --shadow-w: 74%; }
+  .equip-photo--waterline { --shadow-w: 54%; }
+  .equip-photo--scanner { --shadow-w: 42%; }
+
   :root { --qbar-from: 0 100%; }                  /* 처음 들어올 때: 화면 아래에서 올라옴 */
   .qbar { display: block; top: auto; right: 0; bottom: 0; left: 0; transform: none; }
   .qbar-capsule {

@@ -1,6 +1,17 @@
 (() => {
   'use strict';
 
+  /* ---------- 가상 지도 설정 (오시는 길) ----------
+     pinX·pinY = 핀 끝이 가리키는 곳. 지도 이미지의 왼쪽 위가 0·0, 오른쪽 아래가 100·100 (%)
+     참고: 지금 map.webp 에서 연한 초록 건물 블록의 가운데는 약 pinX 58.7 · pinY 52.4 */
+  const MAP_CONFIG = {
+    pinX: 60,
+    pinY: 45,
+    view: 2.4,        // 처음 배율에서 지도 높이 = 틀 높이의 몇 배 (클수록 가깝게 보임)
+    maxZoom: 2,     // 처음 배율의 최대 몇 배까지 확대
+    zoomStep: 0.25,
+  };
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* 스크롤 고정 조건 (병원 소개 캐러셀 · ONE-STOP · 진료 과목 공통)
      CSS 의 @media (min-width: 861px) and (min-height: 620px) 와 같게 유지 */
@@ -18,7 +29,7 @@
   }
 
   /* ---------- 이미지 자리표시: images/ 에 파일이 있으면 자동으로 채움 ----------
-     data-lazy 가 붙은 자리(병원 둘러보기)는 바로 부르지 않고, 그 섹션 코드가 필요한 장만 loadPh 로 부름 */
+     data-lazy 가 붙은 자리(병원 소개 카드 · 병원 둘러보기)는 바로 부르지 않고, 그 섹션 코드가 필요한 장만 loadPh 로 부름 */
   const loadPh = (el) => {
     if (el.dataset.loaded) return;
     el.dataset.loaded = '1';
@@ -126,11 +137,12 @@
 
   /* ---------- 진료 과목: 스크롤 연출을 쓸지 먼저 판단 (아래 등장 효과 준비보다 앞에서) ----------
      연출 조건 = 고정 조건 + 동작 줄이기 꺼짐 + 줄인 크기로 그리드 전체(3 × 3)가 고정 영역 안에 들어감.
-     조건이 안 맞으면 타이틀·카드에 기존 등장 효과(fx-lines·fx-up)를 붙여 차례대로 나타나게 함 */
+     조건이 안 맞으면 타이틀·카드에 기존 등장 효과(fx-up)를 붙여 차례대로 나타나게 함 */
   const SUBJ_MEDIA = `${PIN_MEDIA} and (prefers-reduced-motion: no-preference)`;
   const subj = document.querySelector('.subjects');
   const subjPin = subj.querySelector('.subjects-pin');
   const subjTitle = subj.querySelector('.subjects-title');
+  const subjTitleParts = [...subjTitle.children];   // 작은 문구 → 제목 순서로 등장
   const subjCards = [...subj.querySelectorAll('.subject')];
   const subjFits = () => {
     const had = subj.classList.contains('is-scrub');
@@ -143,7 +155,7 @@
   };
   const subjCanScrub = () => window.matchMedia(SUBJ_MEDIA).matches && subjFits();
   if (!subjCanScrub()) {
-    subjTitle.classList.add('fx-lines');
+    subjTitleParts.forEach((el) => el.classList.add('fx-up'));
     subjCards.forEach((el) => el.classList.add('fx-up'));
   }
 
@@ -303,7 +315,7 @@
   setUserPaused(userPaused);
   goTo(0);
 
-  /* ---------- 스크롤 고정 섹션 공통 (병원 소개 캐러셀 · ONE-STOP · 진료 과목) ---------- */
+  /* ---------- 스크롤 고정 섹션 공통 (ONE-STOP · 진료 과목) ---------- */
   // 고정 조건(+ 추가 조건)이 맞는지 지금 한 번, 바뀔 때마다 onChange(맞음 여부) 호출
   const watchPinMode = (extra, onChange) => {
     const mq = window.matchMedia(extra ? `${PIN_MEDIA} and ${extra}` : PIN_MEDIA);
@@ -331,7 +343,7 @@
   const clampIndex = (i, n) => Math.max(0, Math.min(n - 1, i));
   const pad2 = (n) => String(n).padStart(2, '0');
 
-  /* ---------- 캐러셀 공통 (병원 소개 캐러셀 · 병원 둘러보기) ---------- */
+  /* ---------- 캐러셀 공통 (병원 소개 카드 · 병원 둘러보기) ---------- */
   // 순환 캐러셀에서 k 번째 장이 현재 장 i 에서 몇 칸 떨어졌는지 (가까운 쪽으로, −n/2 … n/2−1)
   const loopOffset = (k, i, n) => ((k - i + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
   /* 이전·다음 버튼, 방향키 ←→ (root 안에 포커스가 있을 때), 끌어서 넘기기 → step(−1 | 1)
@@ -340,13 +352,32 @@
      · follow(dx): 끄는 동안 손가락·마우스를 따라 움직임 (null = 끌기 끝, 원래 자리 기준으로 되돌림)
      · 놓았을 때 threshold() 이상 끌었거나 빠르게 튕겼으면 한 장 이동, 아니면 제자리
      · canStep(방향) 이 false 인 끝 장에서는 1/4 만 끌리고 되돌아옴 (순환 캐러셀은 항상 true)
-     · 끌고 난 뒤 손을 뗄 때의 클릭은 무시 (옆 장 클릭으로 처리되지 않게)
-     · mouse: false 면 마우스 끌기는 받지 않음 (병원 소개 캐러셀 — 예전처럼 터치·펜만) */
+     · 끌고 난 뒤 손을 뗄 때의 클릭은 무시 (옆 장 클릭으로 처리되지 않게) */
   const DRAG_START = 5;      // 클릭과 끌기를 나누는 이동 거리 (px)
   const FLICK_SPEED = 0.45;  // 빠르게 튕김으로 보는 속도 (px/ms, 마지막 100ms 기준)
+  // 놓는 순간의 속도 (px/ms, 마지막 100ms 기준) — 캐러셀·지도 공통. samples = [{ x, y, t }]
+  const releaseSpeed = (samples) => {
+    const now = performance.now();
+    const last = samples[samples.length - 1];
+    const first = samples.find((s) => now - s.t <= 100) || last;
+    const dt = last.t - first.t;
+    return dt > 0 ? { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt } : { x: 0, y: 0 };
+  };
+  // 끌고 난 뒤의 클릭 무시 (캡처 단계에서 안쪽 클릭 처리보다 먼저) + 이미지 기본 끌기(고스트 이미지) 막기 — 캐러셀·지도 공통
+  const guardDrag = (stage) => {
+    let blocked = false;
+    stage.addEventListener('click', (e) => {
+      if (!blocked) return;
+      blocked = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
+    return (on) => { blocked = on; };
+  };
   const bindCarousel = ({
     root, stage, prev, next, step,
-    mouse = true, follow = null, threshold = () => 40, canStep = () => true,
+    follow = null, threshold = () => 40, canStep = () => true,
   }) => {
     prev.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
@@ -357,7 +388,7 @@
     });
 
     let pointer = null;      // { id, x, y, state: 'pending' | 'drag' | 'ignore', samples }
-    let blockClick = false;
+    const blockClick = guardDrag(stage);
     const dragDx = (dx) => (canStep(dx < 0 ? 1 : -1) ? dx : dx / 4);   // 끝 장이면 살짝만 끌림
     const finish = (e, cancelled) => {
       if (!pointer) return;
@@ -365,13 +396,9 @@
       pointer = null;
       if (p.state !== 'drag') return;
       stage.classList.remove('is-dragging');
-      blockClick = true;
+      blockClick(true);
       const dx = cancelled ? 0 : e.clientX - p.x;
-      const now = performance.now();
-      const recent = p.samples.filter((s) => now - s.t <= 100);
-      const first = recent[0] || p.samples[p.samples.length - 1];
-      const last = p.samples[p.samples.length - 1];
-      const speed = last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
+      const speed = releaseSpeed(p.samples).x;
       const dir = dx < 0 ? 1 : -1;
       const far = Math.abs(dx) >= threshold();
       const flick = Math.abs(speed) >= FLICK_SPEED && Math.abs(dx) > DRAG_START * 2 && Math.sign(speed) === Math.sign(dx);
@@ -379,9 +406,9 @@
       if (!cancelled && (far || flick) && canStep(dir)) step(dir);
     };
     stage.addEventListener('pointerdown', (e) => {
-      blockClick = false;
-      if (pointer || (e.pointerType === 'mouse' && (!mouse || e.button !== 0))) return;
-      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, state: 'pending', samples: [{ x: e.clientX, t: performance.now() }] };
+      blockClick(false);
+      if (pointer || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, state: 'pending', samples: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
     });
     stage.addEventListener('pointermove', (e) => {
       if (!pointer || e.pointerId !== pointer.id || pointer.state === 'ignore') return;
@@ -394,106 +421,119 @@
         stage.setPointerCapture(e.pointerId);
         stage.classList.add('is-dragging');
       }
-      pointer.samples.push({ x: e.clientX, t: performance.now() });
+      pointer.samples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
       if (pointer.samples.length > 8) pointer.samples.shift();
       if (follow) follow(dragDx(dx));
     });
     stage.addEventListener('pointerup', (e) => { if (pointer && e.pointerId === pointer.id) finish(e, false); });
     stage.addEventListener('pointercancel', (e) => { if (pointer && e.pointerId === pointer.id) finish(e, true); });
-    // 끌고 난 뒤의 클릭 무시 (캡처 단계에서 옆 장 클릭 처리보다 먼저)
-    stage.addEventListener('click', (e) => {
-      if (!blockClick) return;
-      blockClick = false;
-      e.stopPropagation();
-      e.preventDefault();
-    }, true);
-    // 이미지 기본 끌기(고스트 이미지) 막기
-    stage.addEventListener('dragstart', (e) => e.preventDefault());
   };
 
-  /* ---------- 병원 소개 이미지 캐러셀 (가운데 크게, 양옆 작게) ----------
-     · 스크롤 모드(데스크톱): 래퍼(.fc-track) 안에서 sticky 로 고정, 스크롤 위치로 현재 장을 계산.
-       브라우저 기본 스크롤을 그대로 쓰고(휠 막기·강제 이동 없음), 화살표는 그 장의 스크롤 위치로 부드럽게 이동.
-     · 일반 모드(860px 이하·화면이 낮을 때·동작 줄이기): 지금처럼 화살표·스와이프로 넘기고 끝에서 처음으로 돌아감
-     · 양옆 미리보기는 두 모드 모두 순환 (첫 장 왼쪽엔 마지막 장, 마지막 장 오른쪽엔 첫 장) → 끝 장에서도 옆자리가 비지 않음.
-       스크롤 모드의 진행은 그대로 첫 장 → 마지막 장, 마지막 장에서 고정이 풀림 */
+  // 하단 내비게이션(.slide-nav): 진행 막대·번호를 장 수(n)와 현재 장에 맞춤. 번호(.slide-no)·정지(.slide-pause)는 있을 때만
+  const bindSlideNav = (root, n) => {
+    const nav = root.querySelector('.slide-nav');
+    const no = nav.querySelector('.slide-no');
+    nav.style.setProperty('--n', n);
+    return {
+      prev: nav.querySelector('.slide-prev'),
+      next: nav.querySelector('.slide-next'),
+      pause: nav.querySelector('.slide-pause'),
+      set: (i) => {
+        nav.style.setProperty('--i', i);
+        if (no) no.textContent = `${pad2(i + 1)} / ${pad2(n)}`;
+      },
+    };
+  };
+
+  /* ---------- 병원 소개 카드 캐러셀 (자동 넘김 · 무한 반복) ----------
+     · 카드 묶음을 2벌 더 복제해 18장을 고리처럼 돌림: 장마다 --off(현재 장에서 몇 칸)만 바꾸고 CSS 가 옮김.
+       맨 끝에서 반대편으로 가는 장은 화면 밖에서 순간 이동 → 되감는 순간이 없어 빠르게 눌러도 끊기지 않음
+     · 세 벌은 내용이 같으므로 "원본"은 현재 장 둘레의 6장으로 보고, 나머지는 aria-hidden.
+       링크는 현재 장만 tabindex 0 (옆 카드는 누르면 가운데로 올 뿐 이동하지 않음)
+     · 자동 넘김은 마우스를 올렸거나, 키보드 포커스가 안에 있거나, 끄는 중이거나, 화면에 안 보이거나, 정지 버튼을 눌렀을 때 멈춤 */
   const fc = document.querySelector('.feature-carousel');
-  const fcTrack = document.querySelector('.fc-track');
-  const fcItems = [...fc.querySelectorAll('.fc-item')];
-  const fcCaps = [...fc.querySelectorAll('.fc-caption')];
-  // 점은 장 수만큼 만듦 (장 수 = .fc-item 개수)
-  const fcDotsBox = fc.querySelector('.fc-dots');
-  fcDotsBox.replaceChildren(...Array.from(fc.querySelectorAll('.fc-item'), () => document.createElement('span')));
-  const fcDots = [...fcDotsBox.children];
+  const fcStage = fc.querySelector('.fc-stage');
   const fcStatus = fc.querySelector('.fc-status');
-  const fcPrev = fc.querySelector('.fc-prev');
-  const fcNext = fc.querySelector('.fc-next');
-  const fcCount = fcItems.length;
-  let fcIndex = -1;
-  let scrollMode = false;
+  const FC_DELAY = 4000;
+  const fcOriginals = [...fcStage.children];
+  const fcCount = fcOriginals.length;
+  const fcTitles = fcOriginals.map((el) => el.querySelector('.fc-title').textContent.trim());
+  fcOriginals.forEach((el, k) => el.setAttribute('aria-label', `${fcCount}장 중 ${k + 1}번째: ${fcTitles[k]}`));
+  for (let copy = 0; copy < 2; copy += 1) fcStage.append(...fcOriginals.map((el) => el.cloneNode(true)));
+  const fcItems = [...fcStage.children];
+  const fcLinks = fcItems.map((el) => el.querySelector('.fc-more'));
+  const fcOff = [];            // 장마다 현재 장에서 몇 칸 떨어졌는지
+  const fcNav = bindSlideNav(fc, fcCount);
+  fcItems.forEach((el) => loadPh(el.querySelector('.ph')));
 
+  let fcIndex = 0;             // 0 … 17
+  let fcTimer = null;
+  const fcHold = { user: reduceMotion, hover: false, focus: false, drag: false, away: true };
+  const fcSchedule = () => {
+    clearTimeout(fcTimer);
+    if (document.hidden || Object.values(fcHold).some(Boolean)) return;
+    fcTimer = setTimeout(() => {
+      if (document.body.classList.contains('is-locked')) fcSchedule();   // 상담 팝업이 열려 있는 동안은 기다림
+      else fcGoTo(fcIndex + 1);
+    }, FC_DELAY);
+  };
+  const fcSetHold = (key, on) => {
+    if (fcHold[key] === on) return;
+    fcHold[key] = on;
+    fcSchedule();
+  };
   const fcGoTo = (i, announce = true) => {
-    const n = fcCount;
-    const next = scrollMode ? clampIndex(i, n) : (i + n) % n;
-    if (next === fcIndex) return;
-    fcIndex = next;
-    fcItems.forEach((el, k) => {
-      const d = loopOffset(k, fcIndex, n);   // 양옆은 순환해서 보여 줌
-      const pos = d === 0 ? 'current' : d === 1 ? 'next' : d === -1 ? 'prev' : 'hidden';
-      el.dataset.pos = pos;
-      el.setAttribute('aria-hidden', String(d !== 0));
-    });
-    fcCaps.forEach((el, k) => {
-      el.classList.toggle('is-active', k === fcIndex);
-      el.setAttribute('aria-hidden', String(k !== fcIndex));
-    });
-    fcDots.forEach((el, k) => el.classList.toggle('is-active', k === fcIndex));
-    // 스크롤 모드에서만 처음·끝 화살표 비활성 (disabled 대신 aria-disabled → 키보드 포커스가 사라지지 않음)
-    fcPrev.setAttribute('aria-disabled', String(scrollMode && fcIndex === 0));
-    fcNext.setAttribute('aria-disabled', String(scrollMode && fcIndex === n - 1));
-    if (announce) fcStatus.textContent = `${fcIndex + 1} / ${n}: ${fcCaps[fcIndex].querySelector('h3').textContent}`;
+    const total = fcItems.length;
+    const hadFocus = fcLinks.includes(document.activeElement);
+    fcIndex = (i + total) % total;
+    const moved = fcItems.map((el, k) => {
+      const off = loopOffset(k, fcIndex, total);
+      const jump = fcOff[k] === undefined || Math.abs(off - fcOff[k]) > total / 2;
+      fcOff[k] = off;
+      if (jump) el.classList.add('no-anim');
+      el.style.setProperty('--off', off);
+      el.style.setProperty('--side', Math.sign(off));
+      el.classList.toggle('is-current', off === 0);
+      el.dataset.dist = Math.min(Math.abs(off), 3);   // 멀수록 흐리게 (CSS --fc-op-1~3)
+      const copy = off < -Math.floor(fcCount / 2) || off >= fcCount - Math.floor(fcCount / 2);
+      el.setAttribute('aria-hidden', String(copy));
+      fcLinks[k].tabIndex = off === 0 ? 0 : -1;
+      return jump ? el : null;
+    }).filter(Boolean);
+    if (moved.length) { void fcStage.offsetWidth; moved.forEach((el) => el.classList.remove('no-anim')); }
+    if (hadFocus) fcLinks[fcIndex].focus({ preventScroll: true });
+    const n = fcIndex % fcCount;
+    fcNav.set(n);
+    if (announce) fcStatus.textContent = `${fcCount}장 중 ${n + 1}번째: ${fcTitles[n]}`;
+    fcSchedule();
   };
 
-  // 스크롤 모드: 래퍼가 고정 위치(top)에 닿은 뒤 내려간 거리 ÷ 한 장당 거리 → 현재 장
-  const fcMetrics = () => {
-    const { top, range, scrolled } = pinMetrics(fcTrack, fc);
-    return { top, step: range / (fcCount - 1), scrolled };
-  };
-  const syncToScroll = (announce = true) => {
-    const { step, scrolled } = fcMetrics();
-    if (step > 0) fcGoTo(Math.round(scrolled / step), announce);
-  };
-  // 화살표·방향키·옆 장 클릭·스와이프 → 스크롤 모드면 그 장의 스크롤 위치로 이동, 아니면 바로 넘김
-  const fcRequest = (i) => {
-    if (!scrollMode) { fcGoTo(i); return; }
-    const target = clampIndex(i, fcCount);
-    if (target === fcIndex) return;
-    const { step, scrolled } = fcMetrics();
-    window.scrollTo({ top: window.scrollY + (target * step - scrolled), behavior: 'smooth' });
-  };
-
-  const setScrollMode = (on) => {
-    scrollMode = on;
-    fcTrack.classList.toggle('is-scroll', scrollMode);
-    fcTrack.style.setProperty('--fc-turns', fcCount - 1);
-    const keep = Math.max(fcIndex, 0);
-    fcIndex = -1; // 모드가 바뀌면 위치·화살표 상태를 다시 그림
-    if (scrollMode) syncToScroll(false);
-    else fcGoTo(keep, false);
-  };
-  onScrollFrame(() => { if (scrollMode) syncToScroll(); });
-
-  // 옆 장을 누르면 그 장으로 (스크롤 모드에서 첫 장 왼쪽의 마지막 장을 누르면 마지막 장 위치까지 스크롤)
-  fcItems.forEach((el, k) => el.addEventListener('click', () => {
-    if (el.dataset.pos === 'prev' || el.dataset.pos === 'next') fcRequest(k);
+  // 옆 카드를 누르면 가운데로 (카드 안 링크를 눌렀어도 이동하지 않음). 가운데 카드의 링크는 그대로 동작
+  fcItems.forEach((el, k) => el.addEventListener('click', (e) => {
+    if (!fcOff[k]) return;
+    e.preventDefault();
+    e.stopPropagation();
+    fcGoTo(fcIndex + fcOff[k]);
   }));
   bindCarousel({
-    root: fc, stage: fc.querySelector('.fc-stage'), prev: fcPrev, next: fcNext,
-    step: (d) => fcRequest(fcIndex + d),
-    mouse: false, // 예전처럼 터치·펜 스와이프만 (가로 40px 넘게 밀면 한 장)
+    root: fc, stage: fcStage, prev: fcNav.prev, next: fcNav.next,
+    step: (d) => fcGoTo(fcIndex + d),
+    follow: (dx) => { fcStage.style.setProperty('--drag', `${dx || 0}px`); fcSetHold('drag', dx !== null); },
+    threshold: () => fcItems[0].offsetWidth * 0.18,
   });
-  // 캐러셀 스크롤 모드: 고정 조건 + 동작 줄이기 꺼짐. 처음 한 번 바로 실행 → 새로고침·메뉴 이동으로 중간에서 시작해도 그 위치에 맞는 장으로
-  watchPinMode('(prefers-reduced-motion: no-preference)', setScrollMode);
+  fcNav.pause.addEventListener('click', () => {
+    fcSetHold('user', !fcHold.user);
+    fcNav.pause.setAttribute('aria-pressed', String(fcHold.user));
+  });
+  fcNav.pause.setAttribute('aria-pressed', String(fcHold.user));
+  // 터치는 누른 뒤 hover 가 남으므로 마우스만, 포커스는 키보드로 들어온 경우만 (버튼을 마우스로 누른 뒤 계속 멈춰 있지 않게)
+  fc.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') fcSetHold('hover', true); });
+  fc.addEventListener('pointerleave', () => fcSetHold('hover', false));
+  fc.addEventListener('focusin', (e) => fcSetHold('focus', e.target.matches(':focus-visible')));
+  fc.addEventListener('focusout', (e) => { if (!fc.contains(e.relatedTarget)) fcSetHold('focus', false); });
+  document.addEventListener('visibilitychange', fcSchedule);
+  new IntersectionObserver(([en]) => fcSetHold('away', !en.isIntersecting), { threshold: 0.2 }).observe(fcStage);
+  fcGoTo(0, false);
 
   /* ---------- 병원 둘러보기 (참고 사이트 .centerSlide: 가운데 크게·양옆 작게, 끝↔처음 순환) ----------
      · 스크롤과 연동하지 않음 (참고 섹션도 스크롤 연동·자동 넘김 없음) → 아래 이전·다음 버튼·방향키·끌기·옆 장 클릭으로만 넘김
@@ -503,10 +543,9 @@
   const tourItems = [...tour.querySelectorAll('.tour-item')];
   const tourPhs = tourItems.map((el) => el.querySelector('.ph'));
   const tourNames = tourItems.map((el) => el.querySelector('.tour-name').textContent.trim());
-  const tourNo = tour.querySelector('.tour-no');
-  const tourFill = tour.querySelector('.tour-progress-fill');
   const tourStatus = tour.querySelector('.tour-status');
   const tourCount = tourItems.length;
+  const tourNav = bindSlideNav(tour, tourCount);
   let tourIndex = -1;
   let tourNear = !('IntersectionObserver' in window);
 
@@ -529,15 +568,12 @@
       el.setAttribute('aria-hidden', String(off !== 0));
       if (jump) { void el.offsetWidth; el.classList.remove('no-anim'); }
     });
-    const label = `${pad2(tourIndex + 1)} / ${pad2(tourCount)}`;
-    tourNo.textContent = label;
-    tourFill.style.transform = `translateX(${tourIndex * 100}%)`;
-    if (announce) tourStatus.textContent = `${label} ${tourNames[tourIndex]}`;
+    tourNav.set(tourIndex);
+    if (announce) tourStatus.textContent = `${pad2(tourIndex + 1)} / ${pad2(tourCount)} ${tourNames[tourIndex]}`;
     tourPreload();
   };
 
-  // 장 수는 .tour-item 개수로만 정함 → 각 장의 번호·"3 / 6: 대기실" 이름, 진행 막대 칸 폭이 자동으로 맞춰짐
-  tour.style.setProperty('--tour-n', tourCount);
+  // 장 수는 .tour-item 개수로만 정함 → 각 장의 번호·"3 / 6: 대기실" 이름이 자동으로 맞춰짐 (진행 막대 칸 폭은 bindSlideNav)
   tourItems.forEach((el, k) => {
     el.setAttribute('aria-label', `${k + 1} / ${tourCount}: ${tourNames[k]}`);
     el.querySelector('.tour-cap-no').textContent = pad2(k + 1);
@@ -552,7 +588,7 @@
   const tourStage = tour.querySelector('.tour-stage');
   bindCarousel({
     root: tour, stage: tourStage,
-    prev: tour.querySelector('.tour-prev'), next: tour.querySelector('.tour-next'),
+    prev: tourNav.prev, next: tourNav.next,
     step: (d) => tourGoTo(tourIndex + d),
     follow: (dx) => tourStage.style.setProperty('--drag', `${dx || 0}px`),
     threshold: () => tourItems[0].offsetWidth * 0.18,
@@ -692,7 +728,21 @@
     subj.classList.toggle('is-cards-in', !done && subjStage >= 3);
     subj.classList.toggle('is-complete', done);
   };
-  const subjShowRow = (r, on) => subjRowCards[r].forEach((el) => el.classList.toggle('is-row-in', on));
+  const subjShowRow = (r, on) => subjRowCards[r].forEach((el) => {
+    el.classList.toggle('is-row-in', on);
+    if (!on) el.classList.remove('is-settled', 'is-liftable');
+  });
+  // 등장이 끝난 카드부터 마우스 올림 효과가 동작 (등장 중에는 끼어들지 않음)
+  // .is-settled 로 애니메이션을 떼어 제자리에 놓고, 그다음 프레임에 .is-liftable → 커서가 이미 올라가 있어도 튀지 않고 부드럽게 들림
+  const subjSettleCard = (el) => {
+    el.classList.add('is-settled');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (el.classList.contains('is-settled')) el.classList.add('is-liftable');
+    }));
+  };
+  subjCards.forEach((el) => el.addEventListener('animationend', (e) => {
+    if (e.target === el && e.animationName === 'subj-row-in') subjSettleCard(el);
+  }));
   const subjReset = () => {
     subjClearTimers();
     subjTitleReady = false;
@@ -710,6 +760,7 @@
     subjStage = 4;
     subjRowsStarted = subjRowCards.length;
     subjRowCards.forEach((_, r) => subjShowRow(r, true));
+    subjCards.forEach(subjSettleCard);
     subjSetClasses();
   };
   // 마지막 줄이 끝나는 시각 (줄 안 마지막 칸의 시간차 + 한 줄 시간)
@@ -743,7 +794,7 @@
     subjLater(() => {
       subjTitleReady = true;
       if (subjSettleWanted && subjStage === 1) subjSettle();
-    }, cssSec('--subj-title-in'));
+    }, cssSec('--subj-title-gap') + cssSec('--subj-title-in'));
   };
   // 고정이 풀렸는데 아직 남은 것: 남은 상태를 모두 켜고, 진행 중·대기 중 애니메이션의 남은 시간을 SUBJ_FINISH 안으로 당김
   const subjFinish = () => {
@@ -786,7 +837,7 @@
     const live = subjOn && subjFits();
     if (live && !subjLive) {
       // 일반 방식에서 넘어온 경우: 등장 효과 클래스를 떼어 두 효과가 겹치지 않게
-      subjTitle.classList.remove('fx-lines', 'is-in');
+      subjTitleParts.forEach((el) => el.classList.remove('fx-up', 'is-in'));
       subjCards.forEach((el) => el.classList.remove('fx-up', 'is-in'));
     }
     const was = subjLive;
@@ -805,7 +856,7 @@
   }, { passive: true });
   watchPinMode('(prefers-reduced-motion: no-preference)', (on) => { subjOn = on; subjUpdate(); });
 
-  /* ---------- 열린 요소 닫기 공통 (상담 팝업 · 원장 인사말) ----------
+  /* ---------- 열린 요소 닫기 공통 (상담 팝업 · 원장님 인사말 · 지도 말풍선) ----------
      ESC 키, 또는 inside() 바깥을 누르면 close(). 바깥 누름은 click 이 아닌 pointerdown 으로 받아서
      여는 버튼을 누른 그 클릭에 곧바로 다시 닫히지 않게 함. outside() 가 false 면 바깥 누름은 무시 */
   const onDismiss = ({ isOpen, close, inside, outside = () => true }) => {
@@ -846,20 +897,21 @@
   document.querySelector('.doc-next').addEventListener('click', () => showDoctor(docIndex + 1));
   showDoctor(0);
 
-  /* ---------- 원장 인사말 (탭과 별개 — 의료진을 바꿔도 그대로) ----------
-     넓은 화면: 원형 버튼 자리에서 카드가 커지며 열림 → X·ESC·바깥 누름으로 닫힘
-     좁은 화면: 같은 마크업이 아코디언으로 보임 → 버튼·ESC 로 닫힘 (바깥 누름으로는 닫지 않음)
+  /* ---------- 원장님 인사말 (탭과 별개 — 의료진을 바꿔도 그대로) ----------
+     넓은 화면: 사진·정보가 왼쪽으로 밀리고 오른쪽에서 패널이 들어옴 / 좁은 화면: 같은 마크업이 아코디언으로 보임
+     닫기는 버튼 다시 누르기 · 패널의 X · ESC (열린 채로 탭·화살표를 쓰므로 바깥 누름으로는 닫지 않음)
      애니메이션은 CSS 전환만 사용 → 동작 줄이기 설정이면 전역 규칙으로 바로 열고 닫힘 */
-  const greet = document.querySelector('.doc-greet');
+  const docLayout = document.querySelector('.doc-layout');
+  const greet = docLayout.querySelector('.doc-greet');
   const greetBtn = greet.querySelector('.doc-greet-btn');
-  const greetCard = greet.querySelector('.doc-greet-card');
   const greetTitle = greet.querySelector('.doc-greet-title');
-  const greetIsOpen = () => greet.classList.contains('is-open');
+  const greetIsOpen = () => docLayout.classList.contains('is-greet-open');
   const setGreet = (open) => {
     if (open === greetIsOpen()) return;
-    greet.classList.toggle('is-open', open);
+    docLayout.classList.toggle('is-greet-open', open);
     greetBtn.setAttribute('aria-expanded', String(open));
-    // 열리면 카드 제목으로, 닫히면 버튼으로 포커스
+    greetBtn.textContent = open ? '인사말 닫기' : '원장님 인사말';
+    // 열리면 패널 제목으로, 닫히면 버튼으로 포커스
     (open ? greetTitle : greetBtn).focus({ preventScroll: true });
   };
   greetBtn.addEventListener('click', () => setGreet(!greetIsOpen()));
@@ -868,7 +920,219 @@
     isOpen: greetIsOpen,
     close: () => setGreet(false),
     inside: () => [greet],
-    outside: () => getComputedStyle(greetCard).position === 'absolute', // 카드 모드일 때만
+    outside: () => false,
+  });
+
+  /* ---------- 가상 지도 (끌어서 이동 · 확대/축소 · 병원 핀) ----------
+     위치는 x·y(px)·z(처음 배율 = 1) 세 값뿐이고, 화면에는 .vmap-canvas 의 translate + scale 로만 반영
+     · 끌기: 마우스·터치·펜 공통(Pointer Events). DRAG_START 이상 움직여야 끌기 → 그 뒤의 클릭은 핀 클릭으로 치지 않음
+     · 가장자리 밖으로는 1/4 만 끌리고 되돌아옴. 놓으면 속도만큼 짧게 미끄러짐 (동작 줄이기면 바로 멈춤)
+     · 확대·축소 기준점은 틀 가운데. 휠은 Ctrl/⌘ 을 누를 때만, 그냥 휠이면 안내만 띄우고 페이지는 그대로 스크롤 */
+  const vmap = document.querySelector('.vmap');
+  const mapStage = vmap.querySelector('.vmap-stage');
+  const mapCanvas = vmap.querySelector('.vmap-canvas');
+  const mapPin = vmap.querySelector('.vmap-pin');
+  const mapPinBtn = vmap.querySelector('.vmap-pin-btn');
+  const mapPop = vmap.querySelector('.vmap-pop');
+  const mapHint = vmap.querySelector('.vmap-hint');
+  const mapCtrl = vmap.querySelector('.vmap-ctrl');
+  const mapIn = vmap.querySelector('.vmap-in');
+  const mapOut = vmap.querySelector('.vmap-out');
+  const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
+  const map = { x: 0, y: 0, z: 1, w: 0, h: 0, fw: 0, fh: 0 };   // w·h = 처음 배율의 지도 크기, fw·fh = 틀 크기
+  let mapGlide = 0;
+  let mapMoveTimer = null;
+  vmap.style.setProperty('--pin-x', `${MAP_CONFIG.pinX}%`);
+  vmap.style.setProperty('--pin-y', `${MAP_CONFIG.pinY}%`);
+
+  const mapLimit = () => {
+    map.x = clampNum(map.x, map.fw - map.w * map.z, 0);
+    map.y = clampNum(map.y, map.fh - map.h * map.z, 0);
+  };
+  const mapDraw = (animate = false) => {
+    clearTimeout(mapMoveTimer);
+    vmap.classList.toggle('is-moving', animate);
+    if (animate) mapMoveTimer = setTimeout(() => vmap.classList.remove('is-moving'), 450);
+    mapCanvas.style.transform = `translate(${map.x}px, ${map.y}px) scale(${map.z})`;
+    vmap.style.setProperty('--inv', 1 / map.z);
+    mapIn.setAttribute('aria-disabled', String(map.z >= MAP_CONFIG.maxZoom));
+    mapOut.setAttribute('aria-disabled', String(map.z <= 1));
+  };
+  const mapStop = () => { cancelAnimationFrame(mapGlide); mapGlide = 0; };
+  // 지도 위의 한 점(0~1 비율)이 틀 가운데에 오게
+  const mapCenterOn = (rx, ry) => {
+    map.x = map.fw / 2 - rx * map.w * map.z;
+    map.y = map.fh / 2 - ry * map.h * map.z;
+    mapLimit();
+  };
+  // 말풍선이 열려 있으면 틀 안에 다 보이도록 지도를 조금 옮김 (핀 끝 기준 크기로 계산)
+  const mapShowPop = () => {
+    if (mapPop.hidden) return;
+    const gap = 12;
+    const px = map.x + (MAP_CONFIG.pinX / 100) * map.w * map.z;
+    const py = map.y + (MAP_CONFIG.pinY / 100) * map.h * map.z;
+    const half = mapPop.offsetWidth / 2 + gap;
+    const top = mapPop.offsetHeight + 54 + gap;             // 54 = 말풍선 아래 핀 높이 (CSS bottom)
+    map.x += clampNum(px, half, Math.max(half, map.fw - half)) - px;
+    map.y += clampNum(py, Math.min(top, map.fh - gap), map.fh - gap) - py;
+    mapLimit();
+  };
+  const mapHome = () => { mapStop(); map.z = 1; mapCenterOn(MAP_CONFIG.pinX / 100, MAP_CONFIG.pinY / 100); };
+  const mapZoom = (dir) => {
+    const z = clampNum(map.z + dir * MAP_CONFIG.zoomStep, 1, MAP_CONFIG.maxZoom);
+    if (z === map.z) return;
+    mapStop();
+    const rx = (map.fw / 2 - map.x) / (map.w * map.z);
+    const ry = (map.fh / 2 - map.y) / (map.h * map.z);
+    map.z = z;
+    mapCenterOn(rx, ry);
+    mapShowPop();
+    mapDraw(true);
+  };
+  // 틀 크기가 바뀌면 보던 곳을 가운데에 둔 채 처음 배율을 다시 계산
+  const mapResize = () => {
+    const fw = vmap.clientWidth;
+    const fh = vmap.clientHeight;
+    if (!fw || !fh || (fw === map.fw && fh === map.fh)) return;
+    const first = !map.w;
+    const rx = first ? 0 : (map.fw / 2 - map.x) / (map.w * map.z);
+    const ry = first ? 0 : (map.fh / 2 - map.y) / (map.h * map.z);
+    mapStop();
+    map.fw = fw;
+    map.fh = fh;
+    map.h = Math.max(fh * MAP_CONFIG.view, (fw * 1.2) / 1.5);   // 틀이 아주 넓어도 가로로 끌 여유 20%
+    map.w = map.h * 1.5;
+    mapCanvas.style.width = `${map.w}px`;
+    if (first) mapHome(); else mapCenterOn(rx, ry);
+    mapDraw();
+  };
+  mapResize();
+  new ResizeObserver(mapResize).observe(vmap);
+
+  // 끌기
+  const mapBlockClick = guardDrag(mapStage);
+  let mapPointer = null;   // { id, x, y, fromX, fromY, drag, samples }
+  const mapPull = (v, min) => (v > 0 ? v / 4 : v < min ? min + (v - min) / 4 : v);
+  mapStage.addEventListener('pointerdown', (e) => {
+    mapBlockClick(false);
+    if (mapPointer || (e.pointerType === 'mouse' && e.button !== 0) || mapPop.contains(e.target)) return;
+    mapStop();
+    mapPointer = { id: e.pointerId, x: e.clientX, y: e.clientY, fromX: map.x, fromY: map.y, drag: false, samples: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
+  });
+  mapStage.addEventListener('pointermove', (e) => {
+    const p = mapPointer;
+    if (!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (!p.drag) {
+      if (Math.hypot(dx, dy) < DRAG_START) return;
+      p.drag = true;
+      mapStage.setPointerCapture(e.pointerId);
+      mapStage.classList.add('is-dragging');
+    }
+    p.samples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (p.samples.length > 8) p.samples.shift();
+    map.x = mapPull(p.fromX + dx, map.fw - map.w * map.z);
+    map.y = mapPull(p.fromY + dy, map.fh - map.h * map.z);
+    mapDraw();
+  });
+  const mapRelease = (e) => {
+    const p = mapPointer;
+    if (!p || e.pointerId !== p.id) return;
+    mapPointer = null;
+    if (!p.drag) return;
+    mapStage.classList.remove('is-dragging');
+    mapBlockClick(true);
+    const { x, y } = map;
+    mapLimit();
+    if (x !== map.x || y !== map.y) { mapDraw(true); return; }   // 가장자리 밖 → 되돌아옴
+    if (reduceMotion || e.type === 'pointercancel') return;
+    const v = releaseSpeed(p.samples);
+    let before = performance.now();
+    const glide = (now) => {
+      const dt = Math.min(40, Math.max(0, now - before));
+      before = now;
+      map.x += v.x * dt;
+      map.y += v.y * dt;
+      mapLimit();
+      mapDraw();
+      const slow = Math.exp(-dt / 160);
+      v.x *= slow;
+      v.y *= slow;
+      mapGlide = Math.hypot(v.x, v.y) > 0.02 ? requestAnimationFrame(glide) : 0;
+    };
+    if (Math.hypot(v.x, v.y) > 0.05) mapGlide = requestAnimationFrame(glide);
+  };
+  mapStage.addEventListener('pointerup', mapRelease);
+  mapStage.addEventListener('pointercancel', mapRelease);
+
+  // 버튼 · 키보드
+  mapIn.addEventListener('click', () => mapZoom(1));
+  mapOut.addEventListener('click', () => mapZoom(-1));
+  vmap.querySelector('.vmap-home').addEventListener('click', () => { mapHome(); mapShowPop(); mapDraw(true); });
+  mapStage.addEventListener('keydown', (e) => {
+    if (e.target !== mapStage || e.ctrlKey || e.metaKey || e.altKey) return;
+    const move = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key];
+    if (move) {
+      e.preventDefault();
+      mapStop();
+      map.x += move[0];
+      map.y += move[1];
+      mapLimit();
+      mapDraw(true);
+    } else if (e.key === '+' || e.key === '=') { e.preventDefault(); mapZoom(1); }
+    else if (e.key === '-') { e.preventDefault(); mapZoom(-1); }
+  });
+
+  // 휠: 한 칸(또는 트랙패드로 그만큼) 돌릴 때마다 한 단계
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  mapHint.textContent = `${isMac ? '⌘' : 'Ctrl'} + 스크롤로 확대할 수 있어요`;
+  let mapHintTimer = null;
+  let mapWheel = 0;
+  vmap.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) {
+      mapHint.classList.add('is-on');
+      clearTimeout(mapHintTimer);
+      mapHintTimer = setTimeout(() => mapHint.classList.remove('is-on'), 1500);
+      return;
+    }
+    e.preventDefault();
+    mapHint.classList.remove('is-on');
+    const delta = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    if (Math.sign(delta) !== Math.sign(mapWheel)) mapWheel = 0;
+    mapWheel += delta;
+    if (Math.abs(mapWheel) < 50) return;
+    mapZoom(mapWheel < 0 ? 1 : -1);
+    mapWheel = 0;
+  }, { passive: false });
+
+  // 핀 말풍선: 내용은 화면에 있는 data-info 글자를 그대로 복사
+  mapPop.querySelectorAll('[data-info-from]').forEach((el) => {
+    el.textContent = document.querySelector(`[data-info="${el.dataset.infoFrom}"]`).textContent.trim();
+  });
+  const mapSetPop = (open) => {
+    if (open !== mapPop.hidden) return;
+    const hadFocus = mapPop.contains(document.activeElement);
+    mapPop.hidden = !open;
+    mapPinBtn.setAttribute('aria-expanded', String(open));
+    if (open) { mapStop(); mapShowPop(); mapDraw(true); }
+    else if (hadFocus) mapPinBtn.focus({ preventScroll: true });
+  };
+  mapPinBtn.addEventListener('click', () => mapSetPop(mapPop.hidden));
+  // 키보드로 핀에 왔는데 지도를 옮겨 둬서 안 보이면 가운데로
+  mapPinBtn.addEventListener('focus', () => {
+    if (!mapPinBtn.matches(':focus-visible')) return;
+    const f = vmap.getBoundingClientRect();
+    const b = mapPinBtn.getBoundingClientRect();
+    if (b.left >= f.left && b.right <= f.right && b.top >= f.top && b.bottom <= f.bottom) return;
+    mapStop();
+    mapCenterOn(MAP_CONFIG.pinX / 100, MAP_CONFIG.pinY / 100);
+    mapDraw(true);
+  });
+  onDismiss({
+    isOpen: () => !mapPop.hidden,
+    close: () => mapSetPop(false),
+    inside: () => [mapPin, mapCtrl],
   });
 
   /* ---------- 오늘 요일 진료 시간 강조 ---------- */

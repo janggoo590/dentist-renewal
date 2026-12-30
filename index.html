@@ -111,7 +111,7 @@
         </div>
         <div class="quick-item">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-clock"/></svg>
-          <p><strong>진료 시간</strong>화·목 야간진료 (~20:00)</p>
+          <p><strong>진료 시간</strong><span data-info="hours">화·목 야간진료 (~20:00)</span></p>
         </div>
         <div class="quick-item">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pin"/></svg>
@@ -133,56 +133,91 @@
         </div>
       </div>
 
-      <!-- 데스크톱: 래퍼(.fc-track) 안에서 캐러셀이 화면에 고정되고, 스크롤에 맞춰 한 장씩 넘어감 (main.js 가 .is-scroll 을 붙일 때만) -->
-      <div class="fc-track">
-      <div class="container container--wide feature-carousel fx-up" role="region" aria-roledescription="carousel" aria-label="시온결치과의 진료 특징">
-        <div class="fc-stage">
-          <!-- 장 수는 .fc-item·.fc-caption 개수로만 정함 (점·안내·스크롤 고정 길이는 main.js 가 맞춤). 두 목록의 순서·개수를 같게 -->
-          <div class="fc-item ph" data-file="about-1.webp (1000×780)" role="img" aria-label="의료진이 함께 진료하는 장면"></div>
-          <div class="fc-item ph" data-file="about-2.webp (1000×780)" role="img" aria-label="두 의료진이 각자 환자를 진료하고 있는 진료실"></div>
-          <div class="fc-item ph" data-file="about-3.webp (1000×780)" role="img" aria-label="정밀 진단 장비"></div>
-          <div class="fc-item ph" data-file="about-4.webp (1000×780)" role="img" aria-label="1:1 상담 장면"></div>
-          <div class="fc-item ph" data-file="about-5.webp (1000×780)" role="img" aria-label="소독·멸균된 진료 기구"></div>
-          <div class="fc-item ph" data-file="about-6.webp (1000×780)" role="img" aria-label="밝고 편안한 진료 공간"></div>
-        </div>
-        <div class="fc-bottom">
-          <button type="button" class="round-btn fc-prev" aria-label="이전 특징">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-left"/></svg>
-          </button>
-          <div class="fc-captions">
-            <div class="fc-caption is-active">
-              <h3>전문의 협진 통합진료</h3>
-              <p>분야별 전문의가 한 팀으로,<br class="br-pc"> 진단부터 마무리까지 함께 살핍니다.</p>
+      <!-- 카드 캐러셀: 자동으로 넘어가고 끝없이 이어짐. 장 수는 .fc-item 개수로만 정함 (복제 카드·"6장 중 1번째" 안내·진행 막대는 main.js 가 만듦) -->
+      <div class="fc-band">
+        <div class="feature-carousel fx-up" role="region" aria-roledescription="carousel" aria-label="시온결치과의 진료 특징 (이전·다음 버튼, 방향키, 끌어서 넘기기)" tabindex="0">
+          <div class="fc-stage">
+            <div class="fc-item" role="group" aria-roledescription="slide">
+              <article class="fc-card">
+                <div class="ph fc-photo" data-file="about-1.webp (1000×780)" data-lazy role="img" aria-label="의료진이 함께 진료하는 장면"></div>
+                <div class="fc-body">
+                  <span class="fc-badge">협진 진료</span>
+                  <h3 class="fc-title">전문의 협진 통합진료</h3>
+                  <p class="fc-desc">분야별 전문의가 한 팀으로, 진단부터 마무리까지 함께 살핍니다.</p>
+                  <a class="fc-more" href="#doctors" aria-label="전문의 협진 통합진료 자세히 보기">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+                </div>
+              </article>
             </div>
-            <div class="fc-caption">
-              <h3>2명의 원장, 분야별 전문의</h3>
-              <p>보철과와 치주과, 각 분야에서 쌓아 온 경험으로<br class="br-pc"> 난도 높은 케이스도 끝까지 책임집니다.</p>
+            <div class="fc-item" role="group" aria-roledescription="slide">
+              <article class="fc-card">
+                <div class="ph fc-photo" data-file="about-2.webp (1000×780)" data-lazy role="img" aria-label="두 의료진이 각자 환자를 진료하고 있는 진료실"></div>
+                <div class="fc-body">
+                  <span class="fc-badge">분야별 전문의</span>
+                  <h3 class="fc-title">2명의 원장, 분야별 전문의</h3>
+                  <p class="fc-desc">보철과와 치주과, 각 분야에서 쌓아 온 경험으로 난도 높은 케이스도 끝까지 책임집니다.</p>
+                  <a class="fc-more" href="#treatments" aria-label="2명의 원장, 분야별 전문의 자세히 보기">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+                </div>
+              </article>
             </div>
-            <div class="fc-caption">
-              <h3>정밀 진단 시스템</h3>
-              <p>보이지 않는 부분까지 정밀하게 확인한 뒤<br class="br-pc"> 치료 계획을 세웁니다.</p>
+            <div class="fc-item" role="group" aria-roledescription="slide">
+              <article class="fc-card">
+                <div class="ph fc-photo" data-file="about-3.webp (1000×780)" data-lazy role="img" aria-label="정밀 진단 장비"></div>
+                <div class="fc-body">
+                  <span class="fc-badge">3D 정밀 진단</span>
+                  <h3 class="fc-title">정밀 진단 시스템</h3>
+                  <p class="fc-desc">보이지 않는 부분까지 정밀하게 확인한 뒤 치료 계획을 세웁니다.</p>
+                  <a class="fc-more" href="#equipment" aria-label="정밀 진단 시스템 자세히 보기">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+                </div>
+              </article>
             </div>
-            <div class="fc-caption">
-              <h3>1:1 맞춤 상담</h3>
-              <p>과정과 기간, 비용을 이해하실 때까지 짚어 드린 뒤<br class="br-pc"> 치료를 시작합니다.</p>
+            <div class="fc-item" role="group" aria-roledescription="slide">
+              <article class="fc-card">
+                <div class="ph fc-photo" data-file="about-4.webp (1000×780)" data-lazy role="img" aria-label="1:1 상담 장면"></div>
+                <div class="fc-body">
+                  <span class="fc-badge">맞춤 상담</span>
+                  <h3 class="fc-title">1:1 맞춤 상담</h3>
+                  <p class="fc-desc">과정과 기간, 비용을 이해하실 때까지 짚어 드린 뒤 치료를 시작합니다.</p>
+                  <a class="fc-more" href="#contact" data-consult-open aria-haspopup="dialog" aria-controls="consult-dialog" aria-label="1:1 맞춤 상담 자세히 보기">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+                </div>
+              </article>
             </div>
-            <div class="fc-caption">
-              <h3>철저한 감염 관리</h3>
-              <p>1인 1기구 멸균 원칙으로<br class="br-pc"> 감염 걱정 없는 진료를 지킵니다.</p>
+            <div class="fc-item" role="group" aria-roledescription="slide">
+              <article class="fc-card">
+                <div class="ph fc-photo" data-file="about-5.webp (1000×780)" data-lazy role="img" aria-label="멸균기에서 포장된 진료 기구를 꺼내는 모습"></div>
+                <div class="fc-body">
+                  <span class="fc-badge">멸균 시스템</span>
+                  <h3 class="fc-title">철저한 감염 관리</h3>
+                  <p class="fc-desc">1인 1기구 멸균 원칙으로 감염 걱정 없는 진료를 지킵니다.</p>
+                  <a class="fc-more" href="#implant" aria-label="철저한 감염 관리 자세히 보기">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+                </div>
+              </article>
             </div>
-            <div class="fc-caption">
-              <h3>편안한 진료 환경</h3>
-              <p>머무르기 편한 공간과 세심한 배려로,<br class="br-pc"> 치과가 덜 두려운 곳이 되도록 합니다.</p>
+            <div class="fc-item" role="group" aria-roledescription="slide">
+              <article class="fc-card">
+                <div class="ph fc-photo" data-file="about-6.webp (1000×780)" data-lazy role="img" aria-label="밝고 깨끗한 진료실"></div>
+                <div class="fc-body">
+                  <span class="fc-badge">편안한 공간</span>
+                  <h3 class="fc-title">편안한 진료 환경</h3>
+                  <p class="fc-desc">머무르기 편한 공간과 세심한 배려로, 치과가 덜 두려운 곳이 되도록 합니다.</p>
+                  <a class="fc-more" href="#tour" aria-label="편안한 진료 환경 자세히 보기">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+                </div>
+              </article>
             </div>
           </div>
-          <button type="button" class="round-btn fc-next" aria-label="다음 특징">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
-          </button>
+          <div class="container slide-nav slide-nav--fill">
+            <div class="slide-progress" aria-hidden="true"><span class="slide-progress-fill"></span></div>
+            <button type="button" class="round-btn slide-prev" aria-label="이전 특징">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-left"/></svg>
+            </button>
+            <button type="button" class="round-btn slide-next" aria-label="다음 특징">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+            </button>
+            <button type="button" class="round-btn slide-pause" aria-label="자동 넘김 정지" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-pause" d="M9 6.5v11M15 6.5v11"/><path class="ico-play" d="M8.5 5.8v12.4l9.8-6.200Z"/></svg>
+            </button>
+          </div>
+          <p class="sr-only fc-status" aria-live="polite"></p>
         </div>
-        <!-- 진행 표시 (보이는 용도, 점은 main.js 가 장 수만큼 만듦) · 화면 낭독기에는 아래 fc-status 가 현재 장을 알려 줌 -->
-        <div class="fc-dots" aria-hidden="true"></div>
-        <p class="sr-only fc-status" aria-live="polite"></p>
-      </div>
       </div>
     </section>
 
@@ -190,10 +225,10 @@
     <section class="section doctors" id="doctors" aria-labelledby="doc-title">
       <div class="container container--wide doc-layout">
         <div class="doc-visual fx-up">
-          <div class="ph doc-room" data-file="doctor-bg.webp (1200×900)" role="img" aria-label="밝은 진료실 배경"></div>
+          <div class="ph doc-room" data-file="doctor-bg.webp (1060×931)" role="img" aria-label="창가에 화분이 놓인 밝은 상담실 배경"></div>
           <div class="doc-people">
-            <div class="ph doc-person is-active" data-file="doctor-1.png (900×1200, 배경 제거)" role="img" aria-label="서지훈 대표원장 (가상 인물) 사진"></div>
-            <div class="ph doc-person" data-file="doctor-2.png (900×1200, 배경 제거)" role="img" aria-label="한유진 원장 (가상 인물) 사진"></div>
+            <div class="ph doc-person doc-person--wide is-active" data-file="doctor-1.webp (936×1207, 배경 제거)" role="img" aria-label="서지훈 대표원장 (가상 인물) 사진"></div>
+            <div class="ph doc-person" data-file="doctor-2.webp (808×1207, 배경 제거)" role="img" aria-label="한유진 원장 (가상 인물) 사진"></div>
           </div>
         </div>
         <div class="doc-info fx-up">
@@ -202,8 +237,8 @@
             <button type="button" role="tab" id="doc-tab-1" aria-controls="doc-panel-1" aria-selected="true">서지훈 대표원장</button>
             <button type="button" role="tab" id="doc-tab-2" aria-controls="doc-panel-2" aria-selected="false" tabindex="-1">한유진 원장</button>
           </div>
-          <!-- 약력(탭 패널) + 원장 인사말. 넓은 화면은 약력 오른쪽에 원형 버튼 → 그 자리에서 카드가 열림,
-               좁은 화면은 약력 아래 아코디언 (같은 마크업을 CSS 컨테이너 쿼리로 바꿈). 탭을 바꿔도 인사말은 그대로 -->
+          <!-- 약력(탭 패널) + 원장님 인사말. 넓은 화면(1200px 이상)은 정보 오른쪽에 원형 버튼 → 사진·정보가 왼쪽으로 밀리고 오른쪽에 패널이 나옴,
+               그보다 좁으면 약력 아래 아코디언 (같은 마크업, CSS 로만 바꿈). 탭을 바꿔도 인사말은 그대로 -->
           <div class="doc-body">
           <div class="doc-panel" role="tabpanel" id="doc-panel-1" aria-labelledby="doc-tab-1">
             <p class="doc-role">대표원장 · 치과보철과</p>
@@ -232,15 +267,11 @@
             </ul>
           </div>
           <div class="doc-greet">
-            <button type="button" class="doc-greet-btn" aria-expanded="false" aria-controls="doc-greet-card">
-              <svg class="doc-greet-quote" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7.5C6.8 8.3 5 10.6 5 14v2.5h4.5V12H7.4c.2-1.6 1.2-2.7 2.6-3.1zm9 0c-3.2.8-5 3.1-5 6.5v2.5h4.5V12h-2.1c.2-1.6 1.2-2.7 2.6-3.1z"/></svg>
-              <span class="doc-greet-label">원장 인사말</span>
-              <span class="doc-greet-plus" aria-hidden="true"></span>
-            </button>
+            <button type="button" class="doc-greet-btn" aria-expanded="false" aria-controls="doc-greet-card">원장님 인사말</button>
             <div class="doc-greet-card" id="doc-greet-card" role="region" aria-labelledby="doc-greet-title">
               <div class="doc-greet-inner">
                 <div class="doc-greet-content">
-                  <button type="button" class="doc-greet-close" aria-label="원장 인사말 닫기">
+                  <button type="button" class="doc-greet-close" aria-label="원장님 인사말 닫기">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                   </button>
                   <h3 class="doc-greet-title" id="doc-greet-title" tabindex="-1">“오늘의 치료가 십 년 뒤에도 편안하도록.”</h3>
@@ -274,31 +305,31 @@
         <ol class="point-list">
           <li class="point-row fx-up">
             <span class="point-num" aria-hidden="true">01</span>
-            <div class="ph ph--circle point-img" data-file="implant-1.webp (400×400)" role="img" aria-label="전문의 협진 진단"></div>
+            <div class="ph ph--circle point-img" data-file="implant-1.webp (400×400)" role="img" aria-label="치아 모형과 진단 차트, 엑스레이 화면이 놓인 그림"></div>
             <h3 class="point-title">전문의 협진 진단</h3>
             <p class="point-desc">보철과·치주과 전문의가 함께 진단하고 치료 계획을 세워, 한 곳에서 처음부터 끝까지 진료합니다.</p>
           </li>
           <li class="point-row fx-up">
             <span class="point-num" aria-hidden="true">02</span>
-            <div class="ph ph--circle point-img" data-file="implant-2.webp (400×400)" role="img" aria-label="검증된 정품 재료"></div>
+            <div class="ph ph--circle point-img" data-file="implant-2.webp (400×400)" role="img" aria-label="임플란트 모형과 체크 표시 방패 그림"></div>
             <h3 class="point-title">검증된 정품 재료</h3>
             <p class="point-desc">오랜 기간 임상에서 쓰여 온 정품 재료만 사용하고, 어떤 재료로 치료하는지 시작 전에 안내드립니다.</p>
           </li>
           <li class="point-row fx-up">
             <span class="point-num" aria-hidden="true">03</span>
-            <div class="ph ph--circle point-img" data-file="implant-3.webp (400×400)" role="img" aria-label="안전한 마취·수술 관리"></div>
+            <div class="ph ph--circle point-img" data-file="implant-3.webp (400×400)" role="img" aria-label="심박 그래프가 보이는 모니터링 장비와 하트 그림"></div>
             <h3 class="point-title">안전한 마취·수술 관리</h3>
             <p class="point-desc">수술 중 몸 상태를 지켜보는 모니터링 장비를 갖추고, 통증과 긴장을 줄이는 마취 방법을 상태에 맞게 고릅니다.</p>
           </li>
           <li class="point-row fx-up">
             <span class="point-num" aria-hidden="true">04</span>
-            <div class="ph ph--circle point-img" data-file="implant-4.webp (400×400)" role="img" aria-label="철저한 멸균 관리"></div>
+            <div class="ph ph--circle point-img" data-file="implant-4.webp (400×400)" role="img" aria-label="문이 열린 멸균기와 개별 포장된 진료 기구 그림"></div>
             <h3 class="point-title">철저한 멸균 관리</h3>
             <p class="point-desc">진료용 물이 지나는 수관은 정기적으로 살균하고, 사용한 기구는 세척·포장·고압 증기 멸균을 거쳐 다시 준비합니다.</p>
           </li>
           <li class="point-row fx-up">
             <span class="point-num" aria-hidden="true">05</span>
-            <div class="ph ph--circle point-img" data-file="implant-5.webp (400×400)" role="img" aria-label="맞춤 보철 설계"></div>
+            <div class="ph ph--circle point-img" data-file="implant-5.webp (400×400)" role="img" aria-label="치아 보철 모형과 치수를 재는 캘리퍼스 그림"></div>
             <h3 class="point-title">맞춤 보철 설계</h3>
             <p class="point-desc">보철과 전문의가 교합과 잇몸 상태를 함께 보고, 오래 쓰기 좋은 재료와 형태로 보철물을 설계합니다.</p>
           </li>
@@ -326,11 +357,11 @@
                   <circle class="onestop-ring-fg" cx="50" cy="50" r="49"/>
                 </svg>
                 <!-- 대체 텍스트는 활성 카드에 맞게 main.js 가 바꿈 -->
-                <div class="onestop-photos" role="img" aria-label="진단·치료계획 이미지">
-                  <div class="ph ph--circle onestop-photo is-active" data-file="onestop-1.webp (800×800)" data-alt="진단·치료계획 이미지"></div>
-                  <div class="ph ph--circle onestop-photo" data-file="onestop-2.webp (800×800)" data-alt="맞춤 보철 제작 이미지"></div>
-                  <div class="ph ph--circle onestop-photo" data-file="onestop-3.webp (800×800)" data-alt="잇몸·수술·유지관리 이미지"></div>
-                  <div class="ph ph--circle onestop-photo" data-file="onestop-4.webp (800×800)" data-alt="고난도 치료 이미지"></div>
+                <div class="onestop-photos" role="img" aria-label="두 의료진이 자료를 가리키며 함께 상의하는 모습">
+                  <div class="ph ph--circle onestop-photo is-active" data-file="onestop-1.webp (800×800)" data-alt="두 의료진이 자료를 가리키며 함께 상의하는 모습"></div>
+                  <div class="ph ph--circle onestop-photo" data-file="onestop-2.webp (800×800)" data-alt="의료진이 치아 모형에 보철물을 맞춰 보는 모습"></div>
+                  <div class="ph ph--circle onestop-photo" data-file="onestop-3.webp (800×800)" data-alt="의료진이 환자의 잇몸과 치아를 살피는 모습"></div>
+                  <div class="ph ph--circle onestop-photo" data-file="onestop-4.webp (800×800)" data-alt="의료진이 임플란트 모형으로 치료를 설명하는 모습"></div>
                 </div>
               </div>
               <p class="onestop-count" aria-hidden="true"><span class="onestop-current">01</span> / <span class="onestop-total">04</span></p>
@@ -340,7 +371,7 @@
             <li class="onestop-item fx-up">
               <div class="onestop-card is-active">
                 <!-- 태블릿 세로 이하에서만 보이는 작은 원형 이미지 -->
-                <div class="ph ph--circle onestop-card-img" data-file="onestop-1.webp (800×800)" role="img" aria-label="진단·치료계획 이미지"></div>
+                <div class="ph ph--circle onestop-card-img" data-file="onestop-1.webp (800×800)" role="img" aria-label="두 의료진이 자료를 가리키며 함께 상의하는 모습"></div>
                 <p class="card-en">DIAGNOSIS</p>
                 <h3>진단·치료계획</h3>
                 <p>두 전문의가 함께 상태를 확인하고, 급한 것부터 순서를 정해 치료 계획을 세웁니다.</p>
@@ -349,7 +380,7 @@
             <li class="onestop-item fx-up">
               <div class="onestop-card">
                 <!-- 태블릿 세로 이하에서만 보이는 작은 원형 이미지 -->
-                <div class="ph ph--circle onestop-card-img" data-file="onestop-2.webp (800×800)" role="img" aria-label="맞춤 보철 제작 이미지"></div>
+                <div class="ph ph--circle onestop-card-img" data-file="onestop-2.webp (800×800)" role="img" aria-label="의료진이 치아 모형에 보철물을 맞춰 보는 모습"></div>
                 <p class="card-en">PROSTHODONTICS</p>
                 <h3>맞춤 보철 제작</h3>
                 <p>씹는 힘과 잇몸 상태를 고려해 재료를 고르고, 오래 편하게 쓸 수 있는 보철물을 만듭니다.</p>
@@ -358,7 +389,7 @@
             <li class="onestop-item fx-up">
               <div class="onestop-card">
                 <!-- 태블릿 세로 이하에서만 보이는 작은 원형 이미지 -->
-                <div class="ph ph--circle onestop-card-img" data-file="onestop-3.webp (800×800)" role="img" aria-label="잇몸·수술·유지관리 이미지"></div>
+                <div class="ph ph--circle onestop-card-img" data-file="onestop-3.webp (800×800)" role="img" aria-label="의료진이 환자의 잇몸과 치아를 살피는 모습"></div>
                 <p class="card-en">PERIODONTICS</p>
                 <h3>잇몸·수술·유지관리</h3>
                 <p>잇몸 치료와 임플란트 수술은 물론, 치료 뒤 정기 점검까지 한 흐름으로 관리합니다.</p>
@@ -367,7 +398,7 @@
             <li class="onestop-item fx-up">
               <div class="onestop-card">
                 <!-- 태블릿 세로 이하에서만 보이는 작은 원형 이미지 -->
-                <div class="ph ph--circle onestop-card-img" data-file="onestop-4.webp (800×800)" role="img" aria-label="고난도 치료 이미지"></div>
+                <div class="ph ph--circle onestop-card-img" data-file="onestop-4.webp (800×800)" role="img" aria-label="의료진이 임플란트 모형으로 치료를 설명하는 모습"></div>
                 <p class="card-en">ADVANCED</p>
                 <h3>고난도 치료</h3>
                 <p>잇몸뼈가 부족하거나 구조가 복잡한 경우에도 정밀 검사를 바탕으로 단계별 치료 방향을 함께 정합니다.</p>
@@ -384,7 +415,11 @@
              그 밖에서는 main.js 가 fx 등장 효과를 붙여 차례대로 나타남. 카드 순서 = HTML 순서 (읽기·키보드 순서 그대로) -->
         <div class="subjects">
           <div class="subjects-pin">
-            <h3 class="subjects-title">일상 진료부터 고난도 치료까지</h3>
+            <!-- 작은 문구 + 제목이 한 묶음으로 움직임 -->
+            <div class="subjects-title">
+              <p class="subjects-label">일상 진료부터 고난도 치료까지</p>
+              <h3>시온결치과 진료과목</h3>
+            </div>
             <ul class="subject-grid">
               <li class="subject">
                 <h4>충치치료</h4>
@@ -431,35 +466,35 @@
 
     <!-- 7. 장비 소개 -->
     <section class="section equipment" id="equipment" aria-labelledby="equip-title">
-      <div class="container">
+      <div class="container container--wide">
         <header class="section-head">
           <p class="eyebrow-en fx-lines">Equipment</p>
           <h2 id="equip-title" class="title-lg fx-lines">장비 소개</h2>
         </header>
         <ul class="equip-grid">
           <li class="equip-card fx-up">
-            <div class="ph ph--equip" data-file="equip-waterline.webp (800×600)" role="img" aria-label="수관 살균 시스템"></div>
+            <div class="equip-photo equip-photo--waterline"><img src="images/equip-waterline.webp" alt="수관 살균 시스템" width="801" height="1000" loading="lazy" decoding="async"></div>
             <div class="equip-body">
               <h3>수관 살균 시스템</h3>
               <p>진료 의자에 물을 보내는 수관을 정기적으로 살균해 깨끗한 물로 진료합니다.</p>
             </div>
           </li>
           <li class="equip-card fx-up">
-            <div class="ph ph--equip" data-file="equip-sterilizer.webp (800×600)" role="img" aria-label="고압 증기 멸균기"></div>
+            <div class="equip-photo equip-photo--sterilizer"><img src="images/equip-sterilizer.webp" alt="고압 증기 멸균기" width="1000" height="864" loading="lazy" decoding="async"></div>
             <div class="equip-body">
               <h3>고압 증기 멸균기</h3>
               <p>사용한 기구를 높은 온도와 압력으로 멸균해 다음 진료를 준비합니다.</p>
             </div>
           </li>
           <li class="equip-card fx-up">
-            <div class="ph ph--equip" data-file="equip-scanner.webp (800×600)" role="img" aria-label="디지털 구강 스캐너"></div>
+            <div class="equip-photo equip-photo--scanner"><img src="images/equip-scanner.webp" alt="디지털 구강 스캐너" width="534" height="1000" loading="lazy" decoding="async"></div>
             <div class="equip-body">
               <h3>디지털 구강 스캐너</h3>
               <p>본을 뜨는 대신 입안을 디지털로 촬영해 보철물을 정밀하게 설계합니다.</p>
             </div>
           </li>
           <li class="equip-card fx-up">
-            <div class="ph ph--equip" data-file="equip-ct.webp (800×600)" role="img" aria-label="3D 디지털 CT"></div>
+            <div class="equip-photo equip-photo--ct"><img src="images/equip-ct.webp" alt="3D 디지털 CT" width="643" height="992" loading="lazy" decoding="async"></div>
             <div class="equip-body">
               <h3>3D 디지털 CT</h3>
               <p>잇몸뼈와 신경 위치를 입체로 확인해 임플란트 위치를 미리 계획합니다.</p>
@@ -532,14 +567,14 @@
             </div>
           </div>
         </div>
-        <!-- 아래 한 줄: 진행 막대 · 번호(보이는 용도, 화면 낭독기는 아래 tour-status 가 알려 줌) · 이전·다음 (병원 소개 캐러셀과 같은 .round-btn) -->
-        <div class="container tour-bottom">
-          <div class="tour-progress" aria-hidden="true"><span class="tour-progress-fill"></span></div>
-          <p class="tour-no" aria-hidden="true"></p>
-          <button type="button" class="round-btn tour-prev" aria-label="이전 사진">
+        <!-- 하단 내비게이션 공통(.slide-nav, 병원 소개 카드와 같이 씀): 진행 막대 · 번호(보이는 용도, 화면 낭독기는 아래 tour-status 가 알려 줌) · 이전·다음 -->
+        <div class="container slide-nav">
+          <div class="slide-progress" aria-hidden="true"><span class="slide-progress-fill"></span></div>
+          <p class="slide-no" aria-hidden="true"></p>
+          <button type="button" class="round-btn slide-prev" aria-label="이전 사진">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-left"/></svg>
           </button>
-          <button type="button" class="round-btn tour-next" aria-label="다음 사진">
+          <button type="button" class="round-btn slide-next" aria-label="다음 사진">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
           </button>
         </div>
@@ -553,23 +588,57 @@
         <div class="loc-card fx-up">
           <p class="eyebrow-en fx-lines">Siongyeol Dental Clinic</p>
           <h2 id="loc-title" class="title-lg fx-lines">오시는 길</h2>
-          <table class="hours" id="hours">
-            <caption class="sr-only">요일별 진료 시간</caption>
-            <tbody>
-              <tr data-days="1,3,5"><th scope="row">월·수·금</th><td>09:30 ~ 18:30</td></tr>
-              <tr data-days="2,4"><th scope="row">화·목 <em>야간진료</em></th><td>09:30 ~ 20:00</td></tr>
-              <tr data-days="6"><th scope="row">토요일</th><td>09:30 ~ 13:30</td></tr>
-              <tr><th scope="row">점심시간</th><td>13:00 ~ 14:00</td></tr>
-            </tbody>
-          </table>
-          <p class="hours-note">※ 일요일/공휴일 휴진 (변동 시 공지)</p>
-          <address class="addr">
-            <p><strong>주소</strong>서울특별시 OO구 OO로 00, 0층</p>
-            <p><strong>전화</strong>02-000-0000</p>
-            <p><strong>주차</strong>건물 내 주차 가능 (예시)</p>
-          </address>
+          <div class="loc-cols">
+            <div>
+              <table class="hours" id="hours">
+                <caption class="sr-only">요일별 진료 시간</caption>
+                <tbody>
+                  <tr data-days="1,3,5"><th scope="row">월·수·금</th><td>09:30 ~ 18:30</td></tr>
+                  <tr data-days="2,4"><th scope="row">화·목 <em>야간진료</em></th><td>09:30 ~ 20:00</td></tr>
+                  <tr data-days="6"><th scope="row">토요일</th><td>09:30 ~ 13:30</td></tr>
+                  <tr><th scope="row">점심시간</th><td>13:00 ~ 14:00</td></tr>
+                </tbody>
+              </table>
+              <p class="hours-note">※ 일요일/공휴일 휴진 (변동 시 공지)</p>
+            </div>
+            <address class="addr">
+              <p><strong>주소</strong><span data-info="address">서울특별시 OO구 OO로 00, 0층</span></p>
+              <p><strong>전화</strong>02-000-0000</p>
+              <p><strong>주차</strong>건물 내 주차 가능 (예시)</p>
+            </address>
+          </div>
         </div>
-        <div class="ph ph--map fx-up" data-file="지도 자리 (표시용 · 외부 지도 연결 없음)" role="img" aria-label="위치 지도 자리 (표시용)"></div>
+        <!-- 가상 지도: 끌어서 이동 · 확대/축소 (외부 지도 연결 없음). 핀 위치는 main.js 맨 위 MAP_CONFIG
+             말풍선의 병원명·주소·진료시간은 화면에 있는 data-info 글자를 main.js 가 그대로 가져옴 → 여기 따로 적지 않음 -->
+        <div class="vmap fx-up" role="group" aria-label="시온결치과 위치 지도 (가상)">
+          <div class="vmap-stage" tabindex="0" role="group" aria-label="지도. 방향키로 이동, 더하기·빼기 키로 확대·축소">
+            <div class="vmap-canvas">
+              <img src="images/map.webp" width="3072" height="2048" alt="시온결치과 주변 가상 지도. 왼쪽에 시온역, 위쪽에 시온초등학교와 시온근린공원, 아래쪽에 시온대로가 있음" loading="lazy" decoding="async" draggable="false">
+              <div class="vmap-pin">
+                <span class="vmap-pulse" aria-hidden="true"></span>
+                <button type="button" class="vmap-pin-btn" aria-expanded="false" aria-controls="vmap-pop">
+                  <span class="vmap-label">
+                    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="vmap-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><g fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M2 33C12 31 16 24 23 23S34 18 39 2"/><path d="M4 48C14 46 19 39 28 37.5S42 32 50 8"/><path d="M8 58C18 55 24 48 32 46.5S46 40 57 16"/></g></mask></defs><path mask="url(#vmap-cut)" fill="currentColor" d="M56.5 7.5C57.5 34 44 56.5 20 56.5 11.5 56.5 7.5 52.5 7.5 44 7.5 20 30 6.5 56.5 7.5Z"/></svg>
+                    <span data-info="name">시온결치과</span>
+                  </span>
+                  <svg class="vmap-drop" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 1.5C8.4 1.5 1.5 8.3 1.5 16.8 1.5 27.6 17 42.5 17 42.5S32.5 27.6 32.5 16.8C32.5 8.3 25.6 1.5 17 1.5Z"/><circle cx="17" cy="16.8" r="5.8"/></svg>
+                </button>
+                <div class="vmap-pop" id="vmap-pop" role="status" hidden>
+                  <strong data-info-from="name"></strong>
+                  <p data-info-from="address"></p>
+                  <p data-info-from="hours"></p>
+                  <p class="vmap-pop-note">※ 가상 위치입니다</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="vmap-hint" aria-hidden="true"></p>
+          <div class="vmap-ctrl">
+            <button type="button" class="vmap-btn vmap-in" aria-label="지도 확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button type="button" class="vmap-btn vmap-out" aria-label="지도 축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button type="button" class="vmap-btn vmap-home">병원 위치로</button>
+          </div>
+        </div>
       </div>
     </section>
 
